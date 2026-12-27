@@ -125,3 +125,32 @@ Run-3 log kept: log/events_run3_superseded.jsonl.
 ## Addendum G (2026-12-27, found while checking the dashboard) — expanding triangles: the engine never enforced an
 invalidation level for them (by design, see Addendum A), but the level was still displayed and written in the log.
 Now none is shown, written or enforced (one place in the code). Run-4 log kept: log/events_run4_superseded.jsonl.
+
+---
+
+## Addendum H — final round fixes (2026-12-27, after the judge's verified findings)
+Ordered by the judge (final-round prompt). Same frozen snapshot only; no new data. Each change below was made, then run 6 was produced from scratch.
+
+1. **Confirmed labels never change silently** (`ewc/engine.py`). The engine keeps the labels of confirmed waves since the last explicit
+   `COUNT_INVALIDATED` / `PATTERN_COMPLETE`. If a new primary would give one of those points a different label (higher-degree re-choose,
+   or a same-family extension such as A-B-C → W-X-Y), it first writes `COUNT_INVALIDATED` with the reason
+   «count replaced (…): confirmed wave X at T becomes Y». Counting itself is unchanged (same WAVE_CONFIRMED / COUNT_UPDATE rows).
+   Run-5 log: 124 relabels had no event between them (of 2,721 points that carry two labels; the rest followed an explicit event). Run 6: 0.
+   New test `relabel_check` in `tests/test_repaint.py`.
+2. **Engine and Pine share the same levels** (`ewc/engine.py`). A wave-3 setup is created only on the bar where wave 2 is confirmed as a
+   pivot, only when waves 0-1-2 are the last three confirmed pivots, with 0.236 ≤ retracement < 1, and a newer valid 0-1-2 of the same
+   direction replaces an unconfirmed setup — the Pine edition's rules exactly. Result: every engine signal is a Pine signal on the same
+   bar, same side, same stop/T1/T2, same outcome and R (100% daily and hourly, `pine/pine_mirror.py` → `out/pine_match.json`). Before:
+   82% same bar/side, ~75% full match; the ADBE hourly 2025-02-10 signal (−2.21R in the engine, +1R in Pine) came from different levels.
+   Cost: fewer engine signals (daily 100 → 75, hourly 346 → 252).
+3. **Screener state = sealed log** (`site_build/build.py`). The state is copied from the last count row of the sealed log for that
+   symbol/frame (with its `log_seq`), never derived from the count's shape; the build stops if any row differs. Before: 55 rows showed
+   Confirmed where the log said Candidate (e.g. SPY weekly).
+4. **Gap dependence documented every day** (`report/make_report.py`). RESULTS_NUMBERS.md now shows, per frame, the judge's +1R ruling
+   and the result without gap hits, with the share of the net that comes from gaps.
+5. **Pine drawing cleaned** (`pine/ewc_wave3.pine`, drawing only; trade logic untouched). One label per signal, updated in place
+   (✓ T1 / ✗ stop / void); only the last N signals (default 3) and the last N zigzag legs (default 30) stay on the chart; stop/T1 lines
+   run from confirmation to the exit bar; compact 5-row panel in the chart's own colours, position selectable, can be hidden; mode-B rows
+   only when mode B is used; T2 line off by default.
+6. **Cut test widened** (`tests/test_repaint.py`): all 54 symbols, one random cut in the daily, hourly and 15m windows each, reruns at
+   +0 and +100 bars, every event of all four frames compared (was 8 symbols × weekly/daily/hourly).

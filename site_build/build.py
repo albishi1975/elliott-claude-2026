@@ -42,13 +42,14 @@ def main():
     if os.path.isdir(SITE):
         shutil.rmtree(SITE)
     os.makedirs(os.path.join(SITE, "sym"))
-    last_upd, by_sf = {}, {}
+    last_upd, by_sf, last_row = {}, {}, {}
     for r in rows:
         k = (r["symbol"], r["frame"])
         if r["kind"] in KEEP:
             by_sf.setdefault(k, []).append(r)
         if r["kind"] in ("STATE", "COUNT_UPDATE", "COUNT_INVALIDATED", "PATTERN_COMPLETE"):
             last_upd[k] = r["issue_time"]
+            last_row[k] = r   # the screener state is copied from this sealed row, never derived
     # ---------------- screener
     scr = []
     for s in states:
@@ -62,12 +63,8 @@ def main():
             ref = a["entry"] if a["entry"] is not None else (a["trigger"] if a["state"] == "setup" else close)
             risk = abs(ref - a["stop"])
             rr = round(abs(a["t1"] - ref) / risk, 2) if risk > 0 else None
-        if s["count"] == "no valid count":
-            state = "Invalidated"
-        elif s.get("wave_now") == "complete":
-            state = "Confirmed"
-        else:
-            state = "Candidate"
+        lr = last_row.get(k)
+        state = lr["status"] if lr else "Candidate"
         scr.append({"symbol": s["symbol"], "name": uni.loc[s["symbol"], "name"], "sector": uni.loc[s["symbol"], "sector"],
                     "frame": s["frame"], "degree": s["degree"], "count": s["count"], "pattern": s.get("pattern"),
                     "sub": s.get("sub"), "wave_now": s.get("wave_now"), "status": s["status"], "state": state,
@@ -75,8 +72,11 @@ def main():
                     "last_bar": s["last_bar"], "signal": a, "entry": a["entry"] if a else None,
                     "t1": a["t1"] if a else None, "t2": a["t2"] if a else None, "stop": a["stop"] if a else None,
                     "rr": rr, "invalidation": s.get("inval"), "inval_side": s.get("inval_side"), "confidence": s.get("conf"),
-                    "last_update": last_upd.get(k), "conflict": s["conflict"],
+                    "last_update": last_upd.get(k), "log_seq": lr["seq"] if lr else None,
+                    "log_kind": lr["kind"] if lr else None, "conflict": s["conflict"],
                     "higher_dir": {1: "up", -1: "down"}.get(s["higher_dir"], None)})
+    bad = [x for x in scr if last_row.get((x["symbol"], x["frame"])) and x["state"] != last_row[(x["symbol"], x["frame"])]["status"]]
+    assert not bad, f"screener state differs from the sealed log in {len(bad)} rows"
     dump(scr, os.path.join(SITE, "screener.json"))
     dump(signals, os.path.join(SITE, "signals.json"))
     dump(results, os.path.join(SITE, "results.json"))

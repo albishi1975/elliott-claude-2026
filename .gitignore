@@ -6,3 +6,4 @@ site/data/
 out/
 shared/
 log/*_superseded.jsonl
+judge/

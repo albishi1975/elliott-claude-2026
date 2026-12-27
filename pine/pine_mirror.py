@@ -89,13 +89,24 @@ def match():
             s, _, _ = run(g.reset_index(drop=True), fr)
             mine += [dict(x, symbol=sym) for x in s if x["confirm_time"] >= lf]
         key = lambda x: (x["symbol"], x["confirm_time"], "up" if x["d"] == 1 else "down") if "d" in x else (x["symbol"], x["confirm_time"], x["dir"])
-        E = {key(x) for x in eng if x["frame"] == fr}
-        P = {key(x) for x in mine}
+        Em = {key(x): x for x in eng if x["frame"] == fr}
+        Pm = {key(x): x for x in mine}
+        E, P = set(Em), set(Pm)
         both = E & P
+        r4 = lambda v: None if v is None else round(float(v), 4)
+        lev = [k for k in both if all(r4(Em[k][f]) == r4(Pm[k][f]) for f in ("stop", "t1", "t2"))]
+        full = [k for k in lev if Em[k]["outcome"] == Pm[k]["outcome"]
+                and (Em[k].get("R") is None) == (Pm[k].get("R") is None)
+                and (Em[k].get("R") is None or abs(Em[k]["R"] - Pm[k]["R"]) < 1e-6)]
+        diff = sorted(set(both) - set(full))[:10]
         done = [x for x in mine if x.get("R") is not None]
         res[fr] = {"engine_signals": len(E), "pine_signals": len(P), "same_bar_same_side": len(both),
                    "engine_found_by_pine_pct": round(100 * len(both) / len(E), 1) if E else None,
                    "pine_found_by_engine_pct": round(100 * len(both) / len(P), 1) if P else None,
+                   "same_levels": len(lev), "full_match": len(full),
+                   "full_match_pct_of_engine": round(100 * len(full) / len(E), 1) if E else None,
+                   "not_full_examples": [list(k) + [Em[k]["outcome"], Em[k].get("R"), Pm[k]["outcome"], Pm[k].get("R")] for k in diff],
+                   "engine_only": sorted(E - P)[:10],
                    "pine_closed": len(done), "pine_t1_hit_pct": round(100 * sum(x["outcome"] == "win" for x in done) / len(done), 1) if done else None,
                    "pine_mean_R": round(sum(x["R"] for x in done) / len(done), 3) if done else None,
                    "pine_outcomes": dict(Counter(x["outcome"] for x in mine))}

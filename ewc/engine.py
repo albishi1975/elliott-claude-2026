@@ -59,6 +59,7 @@ class FrameRunner:
         self.counter = Counter(cfg, self.fc)
         self.events, self.signals, self.labels, self.timeline = [], [], [], []
         self.log_from = self.fc["log_from"]
+        self.conf_pts = {}   # (bar index, price) -> confirmed label, since the last explicit event (Addendum H)
 
     # ------------------------------------------------------------------ helpers
     def describe(self, c):
@@ -71,6 +72,8 @@ class FrameRunner:
         return f"{SHORT[c.pattern]}{'+' if c.d == 1 else '-'}{sub} | {state} | {pts}"
 
     def emit(self, t, kind, status, reason, bar_i=None, **kw):
+        if kind in ("COUNT_INVALIDATED", "PATTERN_COMPLETE"):
+            self.conf_pts.clear()
         if self.CT[t] < self.log_from:
             return
         row = {"symbol": self.sym, "frame": self.frame, "bar_time": self.T[bar_i if bar_i is not None else t],
@@ -207,11 +210,27 @@ class FrameRunner:
                     self.emit(t, "SIGNAL_CANCELLED", "Invalidated",
                               "count changed" if not ok else "wave 3 ended without a close beyond wave 1",
                               sg["setup_i"], stop=sg["stop"], t1=sg["t1"], t2=sg["t2"], invalidation=sg["stop"])
-            if b is not None and FAMILY[b.pattern] == "M" and b.m == 2 and not b.complete:
+            P3 = zz.pivots[-3:]
+            if newp is not None and len(P3) == 3:
+                # Addendum H: same replacement rule as the Pine edition: a newer valid 0-1-2 of the same direction
+                # (last three confirmed pivots) replaces an unconfirmed setup of that direction.
+                q0, q1, q2 = P3
+                dq = 1 if q2.kind == "L" else -1
+                Lq = abs(q1.price - q0.price)
+                rq = abs(q1.price - q2.price) / Lq if Lq > 0 else 9.0
+                if dq * (q2.price - q0.price) > 0 and 0.236 <= rq < 1:
+                    for key, sg in list(setups.items()):
+                        if sg["d"] == dq and not (sg["pts"][0].i == q0.i and sg["pts"][2].i == q2.i):
+                            del setups[key]
+                            self.emit(t, "SIGNAL_CANCELLED", "Invalidated", "replaced by a newer wave 0-1-2 of the same direction",
+                                      sg["setup_i"], stop=sg["stop"], t1=sg["t1"], t2=sg["t2"], invalidation=sg["stop"])
+            if (b is not None and FAMILY[b.pattern] == "M" and b.m == 2 and not b.complete and newp is not None
+                    and len(P3) == 3 and all(b.pts[j].i == P3[j].i and b.pts[j].price == P3[j].price for j in range(3))):
                 key = (b.d, b.pts[0].i)
-                if key not in done_keys and key not in setups:
-                    p0, p1, p2 = b.pts[:3]
-                    L1 = abs(p1.price - p0.price)
+                p0, p1, p2 = b.pts[:3]
+                L1 = abs(p1.price - p0.price)
+                rt = abs(p1.price - p2.price) / L1 if L1 > 0 else 9.0
+                if key not in done_keys and key not in setups and 0.236 <= rt < 1:
                     sg = {"d": b.d, "pts": (p0, p1, p2), "trigger": p1.price, "stop": p2.price,
                           "t1": p2.price + b.d * cfg["signal"]["t1"] * L1,
                           "t2": p2.price + b.d * cfg["signal"]["t2"] * L1, "setup_i": t,
@@ -293,6 +312,18 @@ class FrameRunner:
                 new = max(allc, key=lambda x: (self.cons(x, hd), self.adj(x, hd)))
                 reason = "chosen after invalidation" if self.last_invalid_t is not None else "first count"
         if new is not None:
+            # Addendum H: a confirmed wave keeps its label unless an explicit event announces the change first
+            moved = []
+            for k, p in enumerate(new.pts):
+                was = self.conf_pts.get((p.i, p.price))
+                lab = deg_label("0" if k == 0 else new.label(k), self.degree)
+                if was is not None and was != lab:
+                    moved.append(f"{was} at {self.T[p.i]} becomes {lab}")
+            if moved:
+                self.emit(t, "COUNT_INVALIDATED", "Invalidated",
+                          f"count replaced ({reason or 'recount'}): confirmed wave " + "; ".join(moved))
+                if self.best is not None:
+                    self._mark_lineage(self.best, "invalidated", t)
             self.best = new
             ranked = sorted(allc, key=lambda x: self.adj(x, hd), reverse=True)
             seen, alts = {(new.pattern, new.d, new.wave_now())}, []
@@ -341,6 +372,7 @@ class FrameRunner:
             return
         fixed.add(key)
         lab = deg_label(c.label(j), self.degree)
+        self.conf_pts[(p.i, p.price)] = lab
         self.labels.append({"time": self.T[p.i], "price": p.price, "label": lab, "kind": p.kind,
                             "lineage": list(c.lineage()), "status": "confirmed", "issued": self.CT[t]})
         self.emit(t, "WAVE_CONFIRMED", "Confirmed", f"wave {lab} end fixed", bar_i=p.i, price=p.price, label=lab)

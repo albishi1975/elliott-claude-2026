@@ -9,11 +9,12 @@
 | 5 | تقرير النتائج / results report | [RESULTS.md](RESULTS.md) · [RESULTS_NUMBERS.md](RESULTS_NUMBERS.md) |
 | 6 | سجل النماذج والتكلفة / model and cost log | [COST_REPORT.md](cost/COST_REPORT.md) · [usage_log.csv](cost/usage_log.csv) |
 | — | الخطة والملاحق / plan and addenda A–G | [BUILD_PLAN.md](BUILD_PLAN.md) |
-| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `075dcbfbf2e4a38e89471bac23efb722133bdb47ffa761b2040d8ff1a3c38fb2` |
+| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `4561775bc367a5889927677b549edcdb7af8f4c2585f279dc9514805a4edda4b (run 6, Addendum H; was 075dcbfb…)` |
 | — | المستودع / repository | https://github.com/albishi1975/elliott-claude-2026 |
 | — | التحديث اليومي / daily update | [.github/workflows/daily.yml](../.github/workflows/daily.yml) — weekdays 23:30 UTC |
 
-**عند التجميد / at freeze:** السجل 32,331 صفًا، آخر بصمة `a01e947ffbaa12ba2a0a11848e40c792f9425b496c7e64bbef413f6c038ac18b`.
+**عند التجميد / at freeze (run 6, 2026-12-27 18:04 UTC):** السجل 31,849 صفًا، آخر بصمة `a8fb1b2235b8a77026d9d815ae475843ea13c0fcd163873375e791464db017f9`.
+(التجميد الأول 075dcbfb… / 32,331 صفًا / a01e947f… أُلغي بالجولة الأخيرة؛ سجله محفوظ في log/events_run5_superseded.jsonl.gz.)
 كل تحديث يومي يجب أن يُبقي هذه الصفوف بادئة حرفية؛ وإلا يرفض النشر.
 Every daily update must keep these rows as an exact prefix, or it refuses to publish.
 

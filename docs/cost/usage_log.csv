@@ -8,3 +8,5 @@ dashboard,agent,2026-12-27 13:58,,,claude-sonnet-5-6,UI agent (site/index.html a
 pine,before,2026-12-27 13:58,7,5,claude-opus-5-5,Pine script + python twin + match check
 pine+freeze,after,2026-12-27 14:09,8,5,claude-opus-5-5,Pine + twin + match check + freeze 075dcbfb; session context 302k of 400k tokens
 publish,after,2026-12-27 14:47,9,5,claude-opus-5-5,GitHub repo + Pages + first Actions run (success) + delivery links
+self-critique+round2 attack,after,2026-12-27 17:20,9->window reset,5->?,claude-opus-5-5 + claude-sonnet (1 reader agent 172801 tokens),5h window reset at 17:20 UTC with no reading between 14:47 and the reset
+final round fixes+refreeze,after,2026-12-27 18:06,2 (new window),6,claude-opus-5-5,Addendum H; weekly 5%->6% covers 14:47-18:06

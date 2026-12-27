@@ -7,7 +7,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 FROZEN = ["config.yaml", "run.py", "requirements.txt", "ewc/__init__.py", "ewc/counting.py", "ewc/data.py", "ewc/engine.py",
           "ewc/pivots.py", "ewc/sealedlog.py", "tools/build_snapshot.py", "tools/update_data.py", "tools/check_freeze.py",
-          "report/make_report.py", "tests/test_repaint.py"]
+          "report/make_report.py", "tests/test_repaint.py",
+          "site_build/build.py", "pine/pine_mirror.py", "pine/ewc_wave3.pine"]   # the last three added in Addendum H
 PATH = os.path.join(ROOT, "docs", "FREEZE.json")
 
 

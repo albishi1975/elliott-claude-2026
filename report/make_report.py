@@ -60,7 +60,7 @@ def signals_from_log(rows):
         elif k in sig and r["kind"] == "SIGNAL_ENTRY":
             sig[k].update(entry=r["entry"], entry_time=r["issue_time"], outcome="open")
         elif k in sig and r["kind"] == "SIGNAL_VOID":
-            sig[k].update(entry=r["entry"], outcome="void")
+            sig[k].update(entry=r["entry"], entry_time=r["issue_time"], outcome="void")
         elif k in sig and r["kind"] == "SIGNAL_RESULT":
             sig[k].update(exit=r["exit"], exit_time=r["issue_time"], R=r["R"], why=r["reason"],
                           outcome="win" if r["reason"].startswith("T1") else "loss")
@@ -85,6 +85,26 @@ def metrics(xs):
             "total_R": round(cum, 2), "max_dd_R": round(dd, 2)}
 
 
+def gap_view(xs):
+    """The judge's ruling (2026-12-27): an entry open already beyond T1 counts as T1 hit, +1R. Shown next to the
+    result without those gap hits, so the share of the net that comes from gaps is visible (Addendum H)."""
+    ys, gaps = [], 0
+    for x in xs:
+        y = dict(x)
+        d = 1 if x["dir"] == "up" else -1
+        if x["outcome"] == "void" and x.get("entry") is not None and d * (x["entry"] - x["t1"]) >= 0:
+            y.update(outcome="win", R=1.0, exit_time=x.get("entry_time") or x["confirm_time"])
+            gaps += 1
+        ys.append(y)
+    m = metrics(ys)
+    rest = [y for y, x in zip(ys, xs) if x["R"] is not None]
+    mr = metrics(rest)
+    net, net_gap = m["total_R"], float(gaps)
+    return {"judge_rule": m, "gap_hits": gaps, "net_R_from_gaps": net_gap, "net_R_rest": round(net - net_gap, 2),
+            "mean_R_rest": mr["mean_R"], "hit_pct_rest": mr["t1_hit_pct"], "max_dd_R_rest": mr["max_dd_R"],
+            "gap_share_of_net_pct": round(100 * net_gap / net, 1) if net else None}
+
+
 def main():
     rows = S.read(os.path.join(ROOT, "log", "events.jsonl"))
     ok, n = S.verify(rows)
@@ -100,6 +120,7 @@ def main():
         res["signals"][fr] = {"all": metrics(xs), "up": metrics([s for s in xs if s["dir"] == "up"]),
                               "down": metrics([s for s in xs if s["dir"] == "down"])}
         yrs = sorted({s["confirm_time"][:4] for s in xs})
+        res.setdefault("gap_view", {})[fr] = gap_view(xs)
         res["by_year"][fr] = {y: metrics([s for s in xs if s["confirm_time"][:4] == y]) for y in yrs}
     st = json.load(open(os.path.join(OUT, "states.json"), encoding="utf-8"))
     res["conflicts_end"] = {fr: sum(1 for s in st if s["frame"] == fr and s["conflict"]) for fr in D.FRAMES}
@@ -109,7 +130,8 @@ def main():
     tp = os.path.join(OUT, "tests.json")
     if os.path.exists(tp):
         t = json.load(open(tp, encoding="utf-8"))
-        res["tests"] = {k: t[k] for k in ("chain_ok", "counts_audited", "rule_violations", "cut_series", "cut_failures", "extra_bars")}
+        res["tests"] = {k: t.get(k) for k in ("chain_ok", "counts_audited", "rule_violations", "cut_series", "cut_failures",
+                                               "extra_bars", "points_with_two_labels", "relabels_without_event")}
     json.dump(res, open(os.path.join(OUT, "results.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     write_md(res)
     print(json.dumps({"coverage": cov, "gates": res["gates"], "cross": res["cross_check"]}, ensure_ascii=False))
@@ -138,9 +160,19 @@ def write_md(res):
     for fr in ("daily", "hourly"):
         for y, m in res["by_year"][fr].items():
             L.append(f"| {fr} | {y} | {m['signals']} | {m['closed']} | {m['t1_hit_pct']} | {m['mean_R']} | {m['max_dd_R']} |")
+    L += ["", "## اعتماد الصافي على الفجوات — Gap dependence (judge's +1R ruling)", "",
+          "حكم الحكم: افتتاح شمعة الدخول بعد T1 = إصابة +1R. الجدول يعرض الصافي بالحكم ثم بدون إصابات الفجوة.",
+          "Judge's ruling: an entry open already beyond T1 = T1 hit, +1R. Net with the ruling, then without those gap hits.", "",
+          "| الفريم Frame | إصابة % (حكم) | متوسط R (حكم) | صافي R (حكم) | فجوات Gap hits | صافي من الفجوات | صافي بقية الصفقات | متوسط R بدون فجوات | إصابة % بدون فجوات | حصة الفجوات من الصافي % |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for fr in ("daily", "hourly"):
+        g = res["gap_view"][fr]; m = g["judge_rule"]
+        L.append(f"| {fr} | {m['t1_hit_pct']} | {m['mean_R']} | {m['total_R']} | {g['gap_hits']} | {g['net_R_from_gaps']} | "
+                 f"{g['net_R_rest']} | {g['mean_R_rest']} | {g['hit_pct_rest']} | {g['gap_share_of_net_pct']} |")
     t = res.get("tests", {})
     L += ["", "## الاختبارات — Tests", "",
           f"- عدّات مُراجعة بشكل مستقل / counts audited independently: {t.get('counts_audited')} — مخالفات القواعد الصارمة / strict-rule violations: {t.get('rule_violations')}",
+          f"- نقاط مؤكدة غيّرت تسميتها دون حدث صريح / confirmed points relabelled without an explicit event: {t.get('relabels_without_event')} (نقاط بتسميتين بعد حدث صريح / points with two labels after an explicit event: {t.get('points_with_two_labels')})",
           f"- اختبار القطع / cut test: {t.get('cut_series')} سلسلة/series × إعادة تشغيل/reruns at +{t.get('extra_bars')} — اختلافات / differences: {t.get('cut_failures')}",
           f"- تعارضات بين الفريمات في آخر شمعة / top-down conflicts at the last bar: {res['conflicts_end']} (من / of {res['symbols']})",
           f"- مراجعة متقاطعة / cross-check: إشارات من السجل {res['cross_check']['log_signals']} مقابل إشارات المحرك داخل النافذة {res['cross_check']['engine_signals_in_window']}",

@@ -14,7 +14,8 @@
 **الوضع B (عدّ المحرك نفسه):** افتح الداشبورد ← تبويب «الرمز» ← اختر الرمز والفريم ← زر **«نسخ إلى Pine»** ← في TradingView افتح إعدادات المؤشر (الترس) ← الصق السطر في خانة **Engine count line** ← OK. ملاحظة: الفريم في TradingView يجب أن يطابق فريم السطر.
 
 ### النتيجة المتوقعة على شارت العرض (AAPL يومي، الإعدادات الافتراضية)
-- جدول أعلى اليمين: `k 3 · start 2015-01-02` — **Pivots 117** — **Mode A signals 11 since 2023-01-01** — **T1 / stop / void = 7 / 2 / 1** — **T1 hit 77.8% · mean R 0.26** (والإشارة الحادية عشرة ما زالت مفتوحة).
+- اللوحة (أعلى اليمين، بألوان الشارت نفسه): `EWC W3 | k 3 · from 2023-01-01` — **Signals 11** — **T1 / stop / void = 7 / 2 / 1** — **Hit · mean R = 77.8% · 0.26** — **Pivots 117** (والإشارة الحادية عشرة ما زالت مفتوحة).
+- على الشارت: آخر 3 إشارات فقط (لكل إشارة ملصق واحد «W3 ▲» يتحوّل إلى «✓ T1» أو «✗ stop» أو «void»)، وآخر 30 ضلعًا من الزجزاج. يمكن تغيير العددين وموضع اللوحة وإخفاؤها من الإعدادات ← Display.
 - علامات W3 (التأكيد) على هذه التواريخ:
 
 | الاتجاه | التأكيد | الدخول | الوقف | T1 | النتيجة |
@@ -47,7 +48,8 @@ Causal Elliott wave-3 tool from the Claude engine. Mode A: ATR zigzag pivots ide
 4. **Publish script** → Public or Invite-only/Private → same title → description above → category Indicators → **Publish**.
 5. Mode B: dashboard → Symbol tab → pick symbol and frame → **Copy for Pine** → indicator settings → paste into **Engine count line**. Chart timeframe must match the line's frame.
 
-**Expected result on the demo chart (AAPL 1D, defaults):** panel `Pivots 117`, `Mode A signals 11 since 2023-01-01`, `T1 / stop / void = 7 / 2 / 1`,
-`T1 hit 77.8% · mean R 0.26`; W3 markers on the dates in the table above; the last signal (2026-10-22, entry 349.12, stop 300, T1 370.82,
+**Expected result on the demo chart (AAPL 1D, defaults):** panel `Signals 11`, `T1 / stop / void = 7 / 2 / 1`,
+`Hit · mean R 77.8% · 0.26`, `Pivots 117`; the chart keeps only the last 3 signals (one label each, updated to ✓ T1 / ✗ stop / void)
+and the last 30 zigzag legs (Settings → Display); the last signal (2026-10-22, entry 349.12, stop 300, T1 370.82,
 open) is the engine's only AAPL daily signal. Mode B on SPY 1D with the line above: blue points 0/(1)/(2), red dashed invalidation at 741.32,
 status "setup: waiting for a close beyond 686.75". Small differences can appear only where TradingView's prices differ from Yahoo's.

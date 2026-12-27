@@ -35,30 +35,54 @@ def cut_counts(frames, sym, T):
     return out
 
 
-def cut_test(n_sym=8, cuts_per=2, seed=7):
+def cut_test(cut_frames=("daily", "hourly", "m15"), extras=(0, 100), seed=7):
+    """Every symbol, one random cut inside the daily, hourly and 15m windows. Each cut reruns the engine with no bar
+    after the cut (+0) and with 100 more bars of that frame, and compares every event issued up to the cut on ALL four
+    frames with the full run (Addendum H: widened from 8 symbols x 3 frames)."""
     frames = {fr: D.load(fr) for fr in D.FRAMES}
     syms = sorted(D.universe()["symbol"])
     rnd = random.Random(seed)
-    pick = rnd.sample(syms, n_sym)
     rows, fails = [], 0
-    for sym in pick:
+    for sym in syms:
         full = R.run_symbol(sym, frames)
-        for fr in ("weekly", "daily", "hourly"):
+        for fr in cut_frames:
             r = full[fr]
             lo = next(i for i, x in enumerate(r.CT) if x >= r.log_from)
-            for _ in range(cuts_per):
-                i = rnd.randrange(lo, len(r.CT) - 101)
-                T = r.CT[i]
-                ref = events_upto(full, T)
-                ok = True
-                for ex in EXTRA:
-                    res = R.run_symbol(sym, frames, cut=cut_counts(frames, sym, r.CT[i + ex]))
-                    if events_upto(res, T) != ref:
-                        ok = False
-                rows.append({"symbol": sym, "frame": fr, "cut_time": T, "events_before_cut": len(ref), "identical": ok})
-                fails += (not ok)
-                print(sym, fr, T, len(ref), "OK" if ok else "DIFF", flush=True)
+            i = rnd.randrange(lo, len(r.CT) - 101)
+            T = r.CT[i]
+            ref = events_upto(full, T)
+            ok = True
+            for ex in extras:
+                res = R.run_symbol(sym, frames, cut=cut_counts(frames, sym, r.CT[i + ex]))
+                if events_upto(res, T) != ref:
+                    ok = False
+            rows.append({"symbol": sym, "cut_frame": fr, "cut_time": T, "events_before_cut": len(ref), "identical": ok})
+            fails += (not ok)
+            print(sym, fr, T, len(ref), "OK" if ok else "DIFF", flush=True)
     return rows, fails
+
+
+def relabel_check(rows):
+    """Addendum H: a confirmed wave (same series, bar, price) may get a different label only after an explicit
+    COUNT_INVALIDATED or PATTERN_COMPLETE row of that series."""
+    seen, total, bad = {}, 0, []
+    for r in rows:
+        key = (r["symbol"], r["frame"])
+        if r["kind"] in ("COUNT_INVALIDATED", "PATTERN_COMPLETE"):
+            seen[key] = {}
+        elif r["kind"] == "WAVE_CONFIRMED":
+            pts = seen.setdefault(key, {})
+            pk = (r["bar_time"], r["price"])
+            if pk in pts and pts[pk][0] != r["label"]:
+                bad.append({"seq": r["seq"], "symbol": r["symbol"], "frame": r["frame"], "bar_time": r["bar_time"],
+                            "price": r["price"], "was": pts[pk][0], "was_seq": pts[pk][1], "now": r["label"]})
+            pts[pk] = (r["label"], r["seq"])
+    allp = {}
+    for r in rows:
+        if r["kind"] == "WAVE_CONFIRMED":
+            allp.setdefault((r["symbol"], r["frame"], r["bar_time"], r["price"]), set()).add(r["label"])
+    total = sum(1 for v in allp.values() if len(v) > 1)
+    return total, bad
 
 
 def f(price, d, log):
@@ -111,12 +135,16 @@ def main():
     rows = S.read(R.LOG)
     ok, n = S.verify(rows)
     checked, bad = audit(rows)
+    relab_total, relab_bad = relabel_check(rows)
     cut_rows, fails = cut_test()
     res = {"chain_ok": ok, "chain_rows": n, "counts_audited": checked, "rule_violations": len(bad),
+           "points_with_two_labels": relab_total, "relabels_without_event": len(relab_bad),
+           "relabel_examples": relab_bad[:20],
            "violations": bad[:50], "cut_series": len(cut_rows), "cut_failures": fails, "cut_rows": cut_rows,
-           "extra_bars": EXTRA, "seconds": round(time.time() - t0)}
+           "extra_bars": [0, 100], "seconds": round(time.time() - t0)}
     json.dump(res, open(os.path.join(R.OUT, "tests.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"chain ok={ok} rows={n} | counts audited={checked} violations={len(bad)} | "
+          f"relabels without event={len(relab_bad)} (points with 2 labels {relab_total}) | "
           f"cut series={len(cut_rows)} failures={fails} | {res['seconds']}s")
 
 
