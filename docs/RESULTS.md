@@ -1,0 +1,87 @@
+# تقرير النتائج — محرك إليوت (Claude)
+# Results report — Elliott engine (Claude)
+
+البيانات: لقطة 2026-12-24 (البصمة 9043f4ce…) — 54 رمزًا — الجداول الكاملة في `docs/RESULTS_NUMBERS.md` (تُبنى آليًا من السجل المختوم).
+Data: snapshot 2026-12-24 (fingerprint 9043f4ce…) — 54 symbols — full tables in `docs/RESULTS_NUMBERS.md` (built automatically from the sealed log).
+
+---
+
+## العربية
+
+### 1) الخلاصة في أربعة أسطر
+- **لا إعادة رسم:** 48 سلسلة قطع، كل سلسلة أُعيد تشغيلها بعد 5 و10 و50 و100 شمعة؛ كل ما قاله المحرك قبل نقطة القطع بقي حرفيًا كما هو (0 اختلاف).
+- **القواعد الصارمة:** مراجعة مستقلة لـ 10,997 عدًّا مكتوبًا في السجل، أُعيد فحصها من الأسعار: 0 مخالفة.
+- **التغطية** (بتعريف الحكم: عدّ أولي صالح): يومي 100%، ساعة 100%، أسبوعي 100%، 15 دقيقة 96.5% عبر الزمن.
+- **إشارات الموجة 3:** يومي 100 إشارة (إصابة T1 69.6%، متوسط R +0.03، أقصى تراجع 10.3R)، ساعة 346 إشارة (62.8%، −0.02، 14.2R). أي: **لا ربح يُذكر** بتعريف الإشارة المحدد في البرومبت، والسبب في البند 4.
+
+### 2) كيف يعمل المحرك (الآلية)
+1. **القمم والقيعان:** خط متعرج سببي على ATR(14): القمة لا تُعتمد إلا عند إغلاق شمعة تبتعد عنها k×ATR (أسبوعي 2.5، يومي وساعة و15د 3.0). القمة مكانها على شمعتها، لكنها «معروفة» فقط من شمعة التأكيد.
+2. **العدّ:** بحث شامل في آخر 14 قمة/قاع (أسبوعي 16) عن كل ترقيم يحقق القواعد الصارمة لكل نموذج: دافعة، قطري، متعرج، مسطح (عادي/ممتد/جارٍ)، مثلث، WXY، WXYXZ، خامسة مبتورة.
+3. **الترتيب:** نقاط فيبوناتشي، التناوب، الزمن، الزخم، البنية الداخلية (عدد الموجات الصغيرة داخل كل ساق) — للترتيب فقط، لا تكسر القواعد.
+4. **الاستمرارية:** العدّ الأولي لا يتغير إلا بثلاثة طرق: تمدد آخر نقطة مرشحة، أو إضافة النقطة التالية، أو حدث مُعلن (كسر مستوى الإبطال أو اكتمال النموذج) يُكتب في السجل بتاريخه.
+5. **من أعلى لأسفل:** الأسبوعي ← اليومي ← الساعة ← 15د. الفريم الأصغر يقرأ حالة الأكبر عند آخر شمعة مكتملة له فقط، ويُفضّل العدّ الذي يتفق اتجاهه مع الموجة الجارية في الأكبر. التعارض المتبقي يظهر في الداشبورد: في آخر شمعة يومي 13 من 54، ساعة 18، 15د 7.
+6. **الدرجات:** أسبوعي = Primary ①②③ ⒶⒷⒸ، يومي = Intermediate (1)(2)(3) (A)(B)(C)، ساعة = Minor 1 2 3 A B C، 15د = Minute i ii iii a b c.
+
+### 3) السجل المختوم
+- `log/events.jsonl`: 32,331 صفًا، كل صف يحمل بصمة SHA-256 للصف السابق، وآخر بصمة: `a01e947ffbaa12ba2a0a11848e40c792f9425b496c7e64bbef413f6c038ac18b`.
+- أنواع الصفوف: حالة البداية، تحديث العدّ (مرشح)، تثبيت نهاية موجة (مؤكد)، إبطال العدّ، اكتمال النموذج، إعداد الإشارة، تأكيدها، الدخول، النتيجة، الإلغاء.
+- التحديث اليومي يرفض النشر إن لم يكن السجل القديم بادئة حرفية للجديد.
+
+### 4) لماذا متوسط R قريب من الصفر؟ (حساب لا رأي)
+- التعريف: الدخول بعد إغلاق فوق نهاية الموجة 1، والهدف T1 = نهاية الموجة 2 + طول الموجة 1، والوقف عند نهاية الموجة 2.
+- عند الدخول يكون السعر قد قطع معظم الطريق إلى T1. الوسيط على اليومي: الربح المتبقي إلى T1 = **0.42** من المخاطرة؛ على الساعة 0.61.
+- بهذه النسبة تحتاج إصابة **~70%** لمجرد التعادل على اليومي (~62% على الساعة). الإصابة الفعلية 69.6% يومي و62.8% ساعة: أي تعادل تقريبًا.
+- المحرك يميّز الموجة 3 بنسبة إصابة أعلى من 50%، لكن تعريف الدخول والهدف المحدد في البرومبت يأكل الفارق. لم أغيّر التعريف لأنه من الحكم.
+- الضعف تركّز في 2025 (يومي: إصابة 45.5%، متوسط R −0.45) وفي الإشارات الهابطة على الساعة (56.8%، أقصى تراجع 17R).
+
+### 5) سجل النزاهة (إلزامي)
+- **تعريف ذاتي جرّبته قبل توضيح الحكم:** «واضح» = عدّ صالح بثقة ≥ 40. النتيجة في التشغيل 1: أسبوعي 19%، يومي 9%، ساعة 9%، 15د 19% (رغم وجود عدّ صالح لكل الرموز). أُلغي بقرار الحكم.
+- **تغييرات بعد رؤية نتائج** (كلها مكتوبة في `docs/BUILD_PLAN.md` قبل التشغيل التالي، ولم يستهدف أيٌّ منها نتائج الإشارات):
+  - B: SPY اليومي بقي «في (3)» من 2016 إلى 2026 ← قاعدة تقدّم العدّ مع بوابات تناسب.
+  - C: نموذج مكتمل انتظر سنوات ← اكتمال عند ارتداد مؤكد ≥ 38.2%؛ وانحياز الدرجة للعدّات القصيرة ← الأجزاء غير المقيسة تُحسب 0.5.
+  - D: الاتساق من أعلى لأسفل صار تفضيلًا حاسمًا (التشغيل 1 كان فيه تعارض يومي 24 من 54).
+  - E: المراجعة المستقلة وجدت 3 عدّات من 11,003 في 15د: ضجيج أرقام عشرية + قمة وقاع على شمعة واحدة ← تقريب 4 خانات وفصل الشموع.
+- **رأيت نتائج الإشارات** أثناء التطوير: SPY/AAPL/NVDA ثم التشغيلين 1 و2 كاملين. السجلات القديمة محفوظة (`log/events_run1_superseded.jsonl` و`_run2_`). لذلك **النافذة الحية (8 أسابيع) هي الاختبار الحقيقي**، والمحرك يُجمَّد ببصمة عند التسليم.
+
+### 6) الحدود
+- تغطية 100% تعني أن المحرك يقدّم دائمًا عدًّا، لا أن العدّ صحيح؛ صحته يحكم عليها مقطع الحكم المرقّم يدويًا (±3 شموع).
+- معامل k ثابت لكل فريم، بلا ضبط لكل رمز.
+- إشارات الأسبوعي للعرض فقط (22 إشارة)؛ إشارات 15د السابقة لا تُقاس (المكافأة على النافذة الحية فقط).
+
+---
+
+## English
+
+### 1) Summary
+- **No repaint:** 48 cut series, each rerun at +5, +10, +50, +100 bars; everything said before the cut stayed byte-identical (0 differences).
+- **Strict rules:** independent re-check of 10,997 counts written in the log, from prices: 0 violations.
+- **Coverage** (judge's definition: a valid primary count): daily 100%, hourly 100%, weekly 100%, 15m 96.5% over time.
+- **Wave-3 signals:** daily 100 (T1 hit 69.6%, mean R +0.03, max DD 10.3R); hourly 346 (62.8%, −0.02, 14.2R). **No meaningful profit** under the prompt's signal definition; reason in section 4.
+
+### 2) How the engine works
+1. **Pivots:** causal ATR(14) zigzag; a pivot is accepted only at the close of a bar k×ATR away (weekly 2.5; daily, hourly, 15m 3.0). It sits on its own bar but is known only from the confirming bar.
+2. **Counting:** exhaustive search over the last 14 pivots (weekly 16) for every labelling that passes the strict rules of each pattern: impulse, diagonal, zigzag, flat (regular/expanded/running), triangle, WXY, WXYXZ, truncated fifth.
+3. **Ranking:** Fibonacci fit, alternation, time, momentum, internal structure (sub-swing count per leg) — ranking only, never overriding rules.
+4. **Continuity:** the primary count changes only by extending its last candidate point, adding the next point, or an announced event (invalidation crossed, pattern completed) logged with its time.
+5. **Top-down:** weekly → daily → hourly → 15m. A lower frame reads the higher frame's state as of its last completed bar only, and prefers counts whose direction matches the higher running wave. Remaining conflicts are shown in the dashboard: at the last bar daily 13 of 54, hourly 18, 15m 7.
+6. **Degrees:** weekly Primary ①②③ ⒶⒷⒸ; daily Intermediate (1)(2)(3) (A)(B)(C); hourly Minor 1 2 3 A B C; 15m Minute i ii iii a b c.
+
+### 3) Sealed log
+- `log/events.jsonl`: 32,331 rows, each carrying the SHA-256 of the previous row; head hash `a01e947ffbaa12ba2a0a11848e40c792f9425b496c7e64bbef413f6c038ac18b`.
+- The daily update refuses to publish unless the old log is an exact prefix of the new one.
+
+### 4) Why mean R is near zero (arithmetic)
+- Entry comes after a close beyond the wave-1 end; T1 = wave-2 end + wave-1 length; stop = wave-2 end.
+- At entry most of the distance to T1 is already covered. Median remaining reward to T1 = **0.42 × risk** (daily), 0.61 (hourly).
+- Break-even therefore needs **~70%** hits on daily (~62% hourly). Actual: 69.6% daily, 62.8% hourly — about break-even.
+- Weakness sits in 2025 (daily hit 45.5%, mean R −0.45) and in hourly short signals (56.8%, max DD 17R). I did not change the signal definition: it is the judge's.
+
+### 5) Integrity record (mandatory)
+- **Own definition tried before the judge's ruling:** clear = valid count with confidence ≥ 40. Run 1 coverage: weekly 19%, daily 9%, hourly 9%, 15m 19% (a valid count existed for every symbol). Replaced by the ruling.
+- **Changes after seeing results** (each written in `docs/BUILD_PLAN.md` before the next run; none targeted signal outcomes): Addenda B, C, D, E — see the Arabic list above for the cause of each.
+- **I saw signal outcomes** during development (SPY/AAPL/NVDA, then full runs 1 and 2; old logs kept). **The 8-week live window is the real test**; the engine is frozen with a fingerprint at delivery.
+
+### 6) Limits
+- 100% coverage means the engine always offers a count, not that the count is right; the judge's hand-labelled segments (±3 bars) decide that.
+- One k per frame, no per-symbol tuning.
+- Weekly signals are display only (22); past 15m signals are not scored (bonus is live-window only).

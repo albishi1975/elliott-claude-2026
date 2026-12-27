@@ -1,0 +1,53 @@
+# نشر المؤشر على TradingView — Publishing the indicator
+
+الملف / File: `pine/ewc_wave3.pine` (Pine Script v6)
+
+## العربية — خطوة بخطوة
+1. افتح TradingView وسجّل الدخول بحسابك، ثم افتح شارت **NASDAQ:AAPL** على الفريم **اليومي (1D)**، والجلسة العادية (بدون ساعات ممتدة)، وبدون تعديل الأرباح (الإعداد الافتراضي).
+2. من أسفل الشاشة افتح **Pine Editor**.
+3. احذف النص الموجود، والصق محتوى الملف `ewc_wave3.pine` كاملًا.
+4. اضغط **Save** وسمِّه: `EWC — Elliott wave-3 (Claude engine)`.
+5. اضغط **Add to chart**. يجب ألا تظهر أخطاء في لوحة المحرر.
+6. للنشر: اضغط **Publish script** ← اختر **Public** أو **Invite-only/Private** حسب رغبتك ← العنوان نفسه ← الوصف: انسخ قسم «الوصف المقترح» أدناه ← فئة **Indicators** ← **Publish**.
+7. بعد النشر انسخ رابط السكربت وأضفه لملف التسليم.
+
+**الوضع B (عدّ المحرك نفسه):** افتح الداشبورد ← تبويب «الرمز» ← اختر الرمز والفريم ← زر **«نسخ إلى Pine»** ← في TradingView افتح إعدادات المؤشر (الترس) ← الصق السطر في خانة **Engine count line** ← OK. ملاحظة: الفريم في TradingView يجب أن يطابق فريم السطر.
+
+### النتيجة المتوقعة على شارت العرض (AAPL يومي، الإعدادات الافتراضية)
+- جدول أعلى اليمين: `k 3 · start 2015-01-02` — **Pivots 117** — **Mode A signals 11 since 2023-01-01** — **T1 / stop / void = 7 / 2 / 1** — **T1 hit 77.8% · mean R 0.26** (والإشارة الحادية عشرة ما زالت مفتوحة).
+- علامات W3 (التأكيد) على هذه التواريخ:
+
+| الاتجاه | التأكيد | الدخول | الوقف | T1 | النتيجة |
+|---|---|---|---|---|---|
+| ▲ | 2023-03-20 | 157.32 | 143.90 | 177.11 | ✓ T1 |
+| ▼ | 2023-09-27 | 169.34 | 189.98 | 163.71 | ✗ stop |
+| ▼ | 2023-10-26 | 166.91 | 182.34 | 159.98 | ✗ stop |
+| ▼ | 2024-03-01 | 176.15 | 196.38 | 176.93 | ملغاة (الافتتاح تجاوز T1) |
+| ▲ | 2024-09-30 | 229.52 | 213.92 | 250.84 | ✓ T1 |
+| ▲ | 2024-12-02 | 239.81 | 219.71 | 243.28 | ✓ T1 |
+| ▲ | 2025-08-07 | 220.83 | 201.50 | 224.48 | ✓ T1 |
+| ▲ | 2025-09-19 | 248.30 | 225.95 | 265.77 | ✓ T1 |
+| ▲ | 2026-05-05 | 281.92 | 245.51 | 283.00 | ✓ T1 |
+| ▲ | 2026-07-15 | 328.01 | 273.75 | 345.64 | ✓ T1 |
+| ▲ | 2026-10-22 | 349.12 | 300.00 | 370.82 | مفتوحة — **وهي نفسها إشارة المحرك الوحيدة على AAPL يومي** |
+
+- آخر القمم والقيعان: H 2026-07-29 @344.57، L 2026-07-31 @300.00، H 2026-11-13 @360.83، L 2026-12-16 @323.20.
+- **الوضع B على SPY يومي:** الصق هذا السطر:
+  `EWC|SPY|daily|IMP-|(3)|0~2026-10-06~781.62,(1)~2026-11-20~686.75,(2)~2026-12-02~741.32|inval~741.32|trigger~686.75|stop~741.32|t1~646.45|t2~587.82034`
+  المتوقع: نقاط زرقاء 0 / (1) / (2) عند 781.62 و686.75 و741.32، خط أحمر متقطع عند 741.32 (الإبطال)، وحالة «setup: waiting for a close beyond 686.75» ما لم يتغير السعر بعد 2026-12-24.
+- فروق صغيرة ممكنة فقط إن اختلفت أسعار TradingView عن Yahoo لنفس الشمعة.
+
+### الوصف المقترح (للنشر)
+Causal Elliott wave-3 tool from the Claude engine. Mode A: ATR zigzag pivots identical to the engine (a pivot is drawn only from the bar whose close confirms it) and a wave-3 signal from the last three pivots (entry next open after the first close beyond wave 1; stop = wave-2 end; T1 = w2 + 100% w1; T2 = w2 + 161.8% w1). Mode B: paste the engine's count from the dashboard to draw it with its invalidation level. No repainting, no future data.
+
+## English — step by step
+1. Open TradingView, sign in, open **NASDAQ:AAPL**, **1D**, regular session, dividends not adjusted (default).
+2. Open **Pine Editor**, delete the template, paste the whole of `ewc_wave3.pine`.
+3. **Save** as `EWC — Elliott wave-3 (Claude engine)`, then **Add to chart** (no errors expected).
+4. **Publish script** → Public or Invite-only/Private → same title → description above → category Indicators → **Publish**.
+5. Mode B: dashboard → Symbol tab → pick symbol and frame → **Copy for Pine** → indicator settings → paste into **Engine count line**. Chart timeframe must match the line's frame.
+
+**Expected result on the demo chart (AAPL 1D, defaults):** panel `Pivots 117`, `Mode A signals 11 since 2023-01-01`, `T1 / stop / void = 7 / 2 / 1`,
+`T1 hit 77.8% · mean R 0.26`; W3 markers on the dates in the table above; the last signal (2026-10-22, entry 349.12, stop 300, T1 370.82,
+open) is the engine's only AAPL daily signal. Mode B on SPY 1D with the line above: blue points 0/(1)/(2), red dashed invalidation at 741.32,
+status "setup: waiting for a close beyond 686.75". Small differences can appear only where TradingView's prices differ from Yahoo's.

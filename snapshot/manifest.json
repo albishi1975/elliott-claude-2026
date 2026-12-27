@@ -1,0 +1,49 @@
+{
+  "built_at_utc": "2026-12-27 13:12",
+  "built_at_new_york": "2026-12-27 08:12",
+  "yfinance": "1.7.0",
+  "script_sha256": "604739c26f009ea884adeb2541a4835a64e7a87090973c240f892b42c47680c0",
+  "policy": "(also written into manifest.json):\n- Source: Yahoo Finance via yfinance. OHLC split-adjusted, NOT dividend-adjusted (auto_adjust=False, Close column).\n- Daily from 2015-01-01. Weekly built from daily (Mon-Fri week), completed weeks only, bar time = first trading day.\n- Hourly and 15m: regular hours only (prepost=False), everything yfinance serves (about 730 and 60 days).\n- Universe: SPY QQQ DIA IWM + the 50 largest S&P 500 companies by market cap on 2022-12-30.\n  Pool = S&P 500 constituents listed on Wikipedia at build time. Market cap = shares outstanding nearest\n  2022-12-30 (yfinance get_shares_full) x unadjusted close of 2022-12-30. One line per company (GOOG dropped).",
+  "files": {
+    "daily.parquet": {
+      "sha256": "bfe7cfda5cc2b4739160b503423f5970079e3306cbeb3d0bb94f7c71e53938a7",
+      "rows": 162702,
+      "symbols": 54,
+      "first": "2015-01-02",
+      "last": "2026-12-24",
+      "bars_min": 3013,
+      "bars_max": 3013
+    },
+    "weekly.parquet": {
+      "sha256": "cd905cddf67e80fb44d055d55a4ae493a61929c0948e03d3f0d4239a6f410969",
+      "rows": 33804,
+      "symbols": 54,
+      "first": "2015-01-02",
+      "last": "2026-12-21",
+      "bars_min": 626,
+      "bars_max": 626
+    },
+    "hourly.parquet": {
+      "sha256": "8725bdcc7a10d52449989f977889ed0d6e2feffa66e4d69531f8658cc241c525",
+      "rows": 273641,
+      "symbols": 54,
+      "first": "2024-01-30 09:30",
+      "last": "2026-12-24 11:30",
+      "bars_min": 5019,
+      "bars_max": 5069
+    },
+    "m15.parquet": {
+      "sha256": "884d535ccf772c418bf49accf66e13093ece934e445227dd82b18c8623f11be1",
+      "rows": 82918,
+      "symbols": 54,
+      "first": "2026-10-01 09:30",
+      "last": "2026-12-24 12:45",
+      "bars_min": 1510,
+      "bars_max": 1536
+    },
+    "universe.csv": {
+      "sha256": "2e44f72a2d59b46cb875dfc61fd4efc6f64c6415756230393a8e77d4464ffb5e",
+      "rows": 54
+    }
+  }
+}

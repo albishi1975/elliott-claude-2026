@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.tmp
+snapshot/_cache/
+site/data/
+out/
+shared/
+log/*_superseded.jsonl

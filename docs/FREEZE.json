@@ -1,0 +1,33 @@
+{
+ "frozen_at_utc": "2026-12-27 14:08",
+ "fingerprint": "075dcbfbf2e4a38e89471bac23efb722133bdb47ffa761b2040d8ff1a3c38fb2",
+ "files": {
+  "config.yaml": "3ade1fe2e06fccce5dab5f8f96199df50b49babdd2b562745078404dc839ab57",
+  "run.py": "52fe1f704244beac62ba7d27df0f9a6fbd4d211d254759edd15abcd2b9648401",
+  "requirements.txt": "0be1a3bb3ad78e999e77d723200e8afec00ac7f9a26aa72722001854d88e9649",
+  "ewc/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "ewc/counting.py": "5afb7ae9be0eabe708113b5a2012d05a51ab3785e48bbd7f0a8a9ba377aa7a47",
+  "ewc/data.py": "ebec385bfca39d71a9a2ad23d53c0478ea7a5536ccd6a17d918ea5c66eac5005",
+  "ewc/engine.py": "46290ad0efa33c55c5bff671c4bffe81c580a82f61bea41a697a3fea1cb3a26a",
+  "ewc/pivots.py": "574f13caf707fce051d6c96402e215afde643d3168db19ecd5d626a22de6f455",
+  "ewc/sealedlog.py": "e2adc3798e6bfd135b2511e4ce36debdda38fd1c5f6abca5044274ef3a9adfbd",
+  "tools/build_snapshot.py": "604739c26f009ea884adeb2541a4835a64e7a87090973c240f892b42c47680c0",
+  "tools/update_data.py": "5719a5469c45392f56a17aa19c255cea746126947efb2f2173a151781e7241c6",
+  "tools/check_freeze.py": "6262ccc1bb748c2c9c5ebc090b289db05e44efd51e572dd1aa093b0bdb788f29",
+  "report/make_report.py": "b7d7d3db62eaf9de9c7ed163154fe256aa10d19c6ca511bf6fd3c5dd36e04089",
+  "tests/test_repaint.py": "4d517fc64a11c52caf54e03d597f7c3e3410a071c7a58aa0a3e4bee40c03e342"
+ },
+ "snapshot_zip_sha256": "9043f4ce994e818ffbbf9b9d71babb983e20ec2e2552a39eef52be9c386270a0",
+ "snapshot_files": {
+  "daily.parquet": "bfe7cfda5cc2b4739160b503423f5970079e3306cbeb3d0bb94f7c71e53938a7",
+  "weekly.parquet": "cd905cddf67e80fb44d055d55a4ae493a61929c0948e03d3f0d4239a6f410969",
+  "hourly.parquet": "8725bdcc7a10d52449989f977889ed0d6e2feffa66e4d69531f8658cc241c525",
+  "m15.parquet": "884d535ccf772c418bf49accf66e13093ece934e445227dd82b18c8623f11be1",
+  "universe.csv": "2e44f72a2d59b46cb875dfc61fd4efc6f64c6415756230393a8e77d4464ffb5e"
+ },
+ "log_at_freeze": {
+  "rows": 32331,
+  "head_hash": "a01e947ffbaa12ba2a0a11848e40c792f9425b496c7e64bbef413f6c038ac18b"
+ },
+ "pine_sha256": "f5c55961338d8c6f110a061c290011a34954a4ceef644b7ef85706662c04abac"
+}

@@ -1,0 +1,316 @@
+//@version=6
+// EWC — Elliott wave-3 (Claude engine). Mode A: the engine's causal ATR pivots + the Pine edition of the wave-3 signal.
+// Mode B: draws the engine's own count (pasted from the dashboard) and tracks its wave-3 signal on TradingView bars.
+// Python twin of mode A: pine/pine_mirror.py (match check: pine/MATCH_CHECK.md). Nothing here looks ahead:
+// a pivot is drawn only from the bar whose close confirms it.
+indicator("EWC — Elliott wave-3 (Claude engine)", shorttitle = "EWC W3", overlay = true, max_labels_count = 500, max_lines_count = 500, max_bars_back = 5000)
+
+// ---------------------------------------------------------------- inputs
+grpA = "Mode A — same pivots as the engine"
+kIn = input.float(0.0, "ATR multiple k (0 = engine default)", minval = 0.0, step = 0.1, group = grpA, tooltip = "Engine: weekly 2.5; daily, 1H, 15m 3.0")
+autoStart = input.bool(true, "Start where the engine's data starts", group = grpA, tooltip = "Daily/weekly 2015-01-02, 1H 2024-01-30 09:30, 15m 2026-10-01 09:30 (New York). Same start = same pivots.")
+customStart = input.time(timestamp("2015-01-01T17:00:00"), "Custom start", group = grpA)
+showPiv = input.bool(true, "Show pivots (zigzag)", group = grpA)
+showSig = input.bool(true, "Show wave-3 signals", group = grpA)
+countFrom = input.time(timestamp("2023-01-01T00:00:00"), "Count signals from", group = grpA)
+grpB = "Mode B — the engine's count"
+engText = input.text_area("", "Engine count line", group = grpB, tooltip = "Dashboard → Symbol → «نسخ إلى Pine / Copy for Pine», paste here")
+
+int autoT = timeframe.isintraday ? (timeframe.multiplier >= 60 ? timestamp("America/New_York", 2024, 1, 30, 9, 30) : timestamp("America/New_York", 2026, 10, 1, 9, 30)) : timestamp("America/New_York", 2015, 1, 1, 12, 0)   // 2015-01-01 = holiday: first bar is 2015-01-02 however TradingView stamps daily bars
+int startT = autoStart ? autoT : customStart
+float k = kIn > 0 ? kIn : (timeframe.isweekly ? 2.5 : 3.0)
+int ATRN = 14
+
+// ---------------------------------------------------------------- causal ATR zigzag (same as ewc/pivots.py)
+var int n = 0
+var float sumTR = 0.0
+var float atr = na
+var int zdir = 0
+var float hiP = na
+var int hiI = na
+var float loP = na
+var int loI = na
+var array<float> pvP = array.new<float>()
+var array<int> pvI = array.new<int>()
+var array<int> pvK = array.new<int>()     // +1 = high pivot, -1 = low pivot
+bool newPiv = false
+
+if time >= startT
+    float tr = n == 0 ? high - low : math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+    n += 1
+    if na(atr)
+        sumTR += tr
+        if n == ATRN
+            atr := sumTR / ATRN
+    else
+        atr := (atr * (ATRN - 1) + tr) / ATRN
+    if na(hiP) or high > hiP
+        if zdir >= 0
+            hiP := high
+            hiI := bar_index
+    if na(loP) or low < loP
+        if zdir <= 0
+            loP := low
+            loI := bar_index
+    if not na(atr)
+        float th = k * atr
+        if zdir >= 0 and close <= hiP - th
+            pvP.push(hiP)
+            pvI.push(hiI)
+            pvK.push(1)
+            zdir := -1
+            newPiv := true
+            if hiI < bar_index
+                float m = na
+                int mi = na
+                for j = 0 to bar_index - hiI - 1
+                    if na(m) or low[j] <= m
+                        m := low[j]
+                        mi := bar_index - j
+                loP := m
+                loI := mi
+            else
+                loP := na
+                loI := na
+        else if zdir <= 0 and close >= loP + th
+            pvP.push(loP)
+            pvI.push(loI)
+            pvK.push(-1)
+            zdir := 1
+            newPiv := true
+            if loI < bar_index
+                float m = na
+                int mi = na
+                for j = 0 to bar_index - loI - 1
+                    if na(m) or high[j] >= m
+                        m := high[j]
+                        mi := bar_index - j
+                hiP := m
+                hiI := mi
+            else
+                hiP := na
+                hiI := na
+
+if newPiv and showPiv and pvP.size() >= 2
+    int s = pvP.size()
+    line.new(pvI.get(s - 2), pvP.get(s - 2), pvI.get(s - 1), pvP.get(s - 1), color = color.new(color.gray, 30), width = 1)
+
+// ---------------------------------------------------------------- wave-3 signal state (shared by modes A and B)
+type Sig
+    int d
+    string key
+    float trig
+    float stop
+    float t1
+    float t2
+    int setupBar
+    bool isB = false
+    bool counted = false
+    float entry = na
+    int entryBar = na
+
+var array<Sig> setups = array.new<Sig>()
+var array<Sig> pend = array.new<Sig>()
+var array<Sig> trades = array.new<Sig>()
+var array<string> used = array.new<string>()
+var int nSig = 0
+var int nWin = 0
+var int nLoss = 0
+var int nVoid = 0
+var float sumR = 0.0
+var string bStatus = ""
+
+f_mark(Sig s, string txt, color c, bool below) =>
+    if showSig or s.isB
+        label.new(bar_index, below ? low : high, (s.isB ? "B " : "") + txt, color = c, textcolor = color.white, size = size.tiny, style = below ? label.style_label_up : label.style_label_down)
+
+// (1) entries at this open (confirmed on the previous close)
+if pend.size() > 0
+    for s in pend
+        s.entry := open
+        s.entryBar := bar_index
+        if s.d * (open - s.t1) >= 0 or s.d * (open - s.stop) <= 0
+            if s.counted
+                nVoid += 1
+            if s.isB
+                bStatus := "void (open beyond T1 or stop)"
+        else
+            trades.push(s)
+            if s.isB
+                bStatus := "in trade from " + str.tostring(open, format.mintick)
+    pend.clear()
+
+// (2) open trades: gap through the stop fills at the open; a gap beyond T1 exits at T1; stop first on a two-sided bar
+if trades.size() > 0
+    for i = trades.size() - 1 to 0
+        Sig s = trades.get(i)
+        float ex = na
+        bool win = false
+        if bar_index > s.entryBar and s.d * (open - s.stop) <= 0
+            ex := open
+        else if bar_index > s.entryBar and s.d * (open - s.t1) >= 0
+            ex := s.t1
+            win := true
+        else if (s.d == 1 ? low <= s.stop : high >= s.stop)
+            ex := s.stop
+        else if (s.d == 1 ? high >= s.t1 : low <= s.t1)
+            ex := s.t1
+            win := true
+        if not na(ex)
+            float r = s.d * (ex - s.entry) / (s.d * (s.entry - s.stop))
+            if s.counted
+                sumR += r
+                if win
+                    nWin += 1
+                else
+                    nLoss += 1
+            if s.isB
+                bStatus := (win ? "T1 hit" : "stopped") + ", R " + str.tostring(r, "#.##")
+            f_mark(s, win ? "✓ T1" : "✗ stop", win ? color.teal : color.maroon, s.d == -1)
+            trades.remove(i)
+
+// (3) a setup whose stop (wave-2 end) trades before confirmation is cancelled
+if setups.size() > 0
+    for i = setups.size() - 1 to 0
+        Sig s = setups.get(i)
+        if bar_index > s.setupBar and (s.d == 1 ? low <= s.stop : high >= s.stop)
+            if s.isB
+                bStatus := "cancelled: wave-2 end traded"
+            setups.remove(i)
+
+// (4) mode A: a new setup when the last three pivots are waves 0-1-2 of an impulse
+if newPiv and pvP.size() >= 3
+    int s3 = pvP.size()
+    float p0 = pvP.get(s3 - 3)
+    float p1 = pvP.get(s3 - 2)
+    float p2 = pvP.get(s3 - 1)
+    int d = pvK.get(s3 - 1) == -1 ? 1 : -1
+    float L1 = math.abs(p1 - p0)
+    float rt = L1 > 0 ? math.abs(p1 - p2) / L1 : 9.0
+    string key = str.tostring(d) + "|" + str.tostring(pvI.get(s3 - 3))
+    if d * (p2 - p0) > 0 and rt >= 0.236 and rt < 1 and not used.includes(key)
+        if setups.size() > 0
+            for i = setups.size() - 1 to 0
+                if setups.get(i).d == d and not setups.get(i).isB
+                    setups.remove(i)
+        setups.push(Sig.new(d, key, p1, p2, p2 + d * L1, p2 + d * 1.618 * L1, bar_index))
+
+// ---------------------------------------------------------------- mode B: the engine's count from the dashboard
+f_ts(string s) =>
+    int y = int(str.tonumber(str.substring(s, 0, 4)))
+    int mo = int(str.tonumber(str.substring(s, 5, 7)))
+    int dd = int(str.tonumber(str.substring(s, 8, 10)))
+    int hh = str.length(s) > 10 ? int(str.tonumber(str.substring(s, 11, 13))) : 12
+    int mi = str.length(s) > 10 ? int(str.tonumber(str.substring(s, 14, 16))) : 0
+    timestamp("America/New_York", y, mo, dd, hh, mi)
+
+var array<string> bLab = array.new<string>()
+var array<int> bT = array.new<int>()
+var array<float> bPx = array.new<float>()
+var array<int> bBar = array.new<int>()
+var string bHead = ""
+var float bInval = na
+var float bTrig = na
+var float bStop = na
+var float bT1 = na
+var float bT2 = na
+if barstate.isfirst and str.length(engText) > 0
+    array<string> parts = str.split(str.trim(engText), "|")
+    if parts.size() >= 6 and parts.get(0) == "EWC"
+        bHead := parts.get(1) + " " + parts.get(2) + " · " + parts.get(3) + " · " + parts.get(4)
+        for pt in str.split(parts.get(5), ",")
+            array<string> a = str.split(pt, "~")
+            if a.size() == 3
+                bLab.push(a.get(0))
+                bT.push(f_ts(a.get(1)))
+                bPx.push(str.tonumber(a.get(2)))
+                bBar.push(-1)
+        if parts.size() > 6
+            for i = 6 to parts.size() - 1
+                array<string> kv = str.split(parts.get(i), "~")
+                if kv.size() == 2 and kv.get(1) != "" and kv.get(1) != "null"
+                    float v = str.tonumber(kv.get(1))
+                    switch kv.get(0)
+                        "inval" => bInval := v
+                        "trigger" => bTrig := v
+                        "stop" => bStop := v
+                        "t1" => bT1 := v
+                        "t2" => bT2 := v
+        bStatus := "count loaded"
+    else
+        bStatus := "line not recognised (must start with EWC|)"
+
+if bT.size() > 0 and not na(time_close)
+    for i = 0 to bT.size() - 1
+        if bBar.get(i) < 0 and time <= bT.get(i) and bT.get(i) < time_close
+            bBar.set(i, bar_index)
+            label.new(bar_index, bPx.get(i), bLab.get(i), color = color.new(color.blue, 0), textcolor = color.white, size = size.small, style = i > 0 and bPx.get(i) < bPx.get(i - 1) ? label.style_label_up : label.style_label_down)
+            if i > 0 and bBar.get(i - 1) >= 0
+                line.new(bBar.get(i - 1), bPx.get(i - 1), bar_index, bPx.get(i), color = color.blue, width = 2)
+            if i == bT.size() - 1 and not na(bTrig) and not na(bStop) and not na(bT1)
+                int dB = bT1 > bStop ? 1 : -1
+                setups.push(Sig.new(dB, "B", bTrig, bStop, bT1, bT2, bar_index, true))
+                bStatus := "setup: waiting for a close beyond " + str.tostring(bTrig, format.mintick)
+
+// (5) confirmation: first close beyond wave-1 end -> entry at the next open
+if setups.size() > 0
+    for i = setups.size() - 1 to 0
+        Sig s = setups.get(i)
+        if s.d * (close - s.trig) > 0
+            setups.remove(i)
+            if not s.isB
+                used.push(s.key)
+                s.counted := time >= countFrom
+                if s.counted
+                    nSig += 1
+            else
+                bStatus := "confirmed: entry at the next open"
+            pend.push(s)
+            f_mark(s, s.d == 1 ? "W3 ▲" : "W3 ▼", s.d == 1 ? color.green : color.red, s.d == 1)
+            if showSig or s.isB
+                line.new(bar_index, s.stop, bar_index + 10, s.stop, color = color.orange, style = line.style_dotted)
+                line.new(bar_index, s.t1, bar_index + 10, s.t1, color = color.teal, style = line.style_dotted)
+
+plot(na, "EWC", display = display.none)   // keeps TradingView's "at least one output" rule satisfied
+
+// ---------------------------------------------------------------- levels and panel on the last bar
+var line lInv = na
+var line lTrig = na
+var line lT1 = na
+var line lT2 = na
+var line lStop = na
+var table tb = table.new(position.top_right, 2, 9, bgcolor = color.new(color.white, 10), border_width = 1)
+if barstate.islast
+    line.delete(lInv)
+    line.delete(lTrig)
+    line.delete(lT1)
+    line.delete(lT2)
+    line.delete(lStop)
+    int x0 = bar_index - 30
+    if not na(bInval)
+        lInv := line.new(x0, bInval, bar_index, bInval, extend = extend.right, color = color.red, style = line.style_dashed, width = 2)
+    if not na(bTrig)
+        lTrig := line.new(x0, bTrig, bar_index, bTrig, extend = extend.right, color = color.blue, style = line.style_dotted)
+    if not na(bStop)
+        lStop := line.new(x0, bStop, bar_index, bStop, extend = extend.right, color = color.orange, style = line.style_dotted)
+    if not na(bT1)
+        lT1 := line.new(x0, bT1, bar_index, bT1, extend = extend.right, color = color.teal, style = line.style_dotted)
+    if not na(bT2)
+        lT2 := line.new(x0, bT2, bar_index, bT2, extend = extend.right, color = color.green, style = line.style_dotted)
+    int closed = nWin + nLoss
+    table.cell(tb, 0, 0, "EWC wave-3", text_size = size.small)
+    table.cell(tb, 1, 0, "k " + str.tostring(k) + " · start " + str.format_time(startT, "yyyy-MM-dd", "America/New_York"), text_size = size.small)
+    table.cell(tb, 0, 1, "Mode A signals", text_size = size.small)
+    table.cell(tb, 1, 1, str.tostring(nSig) + " since " + str.format_time(countFrom, "yyyy-MM-dd", "America/New_York"), text_size = size.small)
+    table.cell(tb, 0, 2, "T1 / stop / void", text_size = size.small)
+    table.cell(tb, 1, 2, str.tostring(nWin) + " / " + str.tostring(nLoss) + " / " + str.tostring(nVoid), text_size = size.small)
+    table.cell(tb, 0, 3, "T1 hit · mean R", text_size = size.small)
+    table.cell(tb, 1, 3, closed > 0 ? str.tostring(100.0 * nWin / closed, "#.#") + "% · " + str.tostring(sumR / closed, "#.###") : "—", text_size = size.small)
+    table.cell(tb, 0, 4, "Pivots", text_size = size.small)
+    table.cell(tb, 1, 4, str.tostring(pvP.size()), text_size = size.small)
+    table.cell(tb, 0, 5, "Mode B", text_size = size.small)
+    table.cell(tb, 1, 5, bHead == "" ? "—" : bHead, text_size = size.small)
+    table.cell(tb, 0, 6, "Mode B status", text_size = size.small)
+    table.cell(tb, 1, 6, bStatus == "" ? "—" : bStatus, text_size = size.small)
+    table.cell(tb, 0, 7, "Invalidation", text_size = size.small)
+    table.cell(tb, 1, 7, na(bInval) ? "—" : str.tostring(bInval, format.mintick), text_size = size.small)

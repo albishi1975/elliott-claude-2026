@@ -1,0 +1,6 @@
+pandas==3.0.1
+pyarrow==23.0.1
+numpy==2.4.3
+pyyaml==6.0.3
+yfinance==1.7.0
+requests

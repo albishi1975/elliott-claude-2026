@@ -1,0 +1,60 @@
+name: daily-update
+# After each US session: append completed bars, rerun the frozen engine (refuses to publish if the old sealed log is not
+# an exact prefix of the new one), run the checks, rebuild the dashboard data and deploy it to GitHub Pages.
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"   # 18:30 New York in winter, 19:30 in summer
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - name: Install pinned packages
+        run: pip install -r requirements.txt
+      - name: Verify the engine fingerprint and the snapshot
+        run: python tools/check_freeze.py
+      - name: Append completed bars (append-only store)
+        run: python tools/update_data.py
+      - name: Engine (refuses if the old sealed log is not a prefix)
+        run: python run.py engine
+      - name: Checks (hash chain, rule audit, repaint cut test)
+        run: python run.py test
+      - name: Report and dashboard data
+        run: python run.py report && python run.py site
+      - name: Commit store, sealed log and numbers
+        run: |
+          git config user.name "ewc-daily"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store log/events.jsonl docs/RESULTS_NUMBERS.md
+          git diff --cached --quiet || git commit -m "daily update $(date -u +%F)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Telegram alert on failure (only if the owner added the two secrets)
+        if: ${{ failure() }}
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+            curl -s -X POST "https://api.telegram.org/bot$TG_TOKEN/sendMessage" --data-urlencode chat_id="$TG_CHAT" \
+              --data-urlencode text="Elliott dashboard: daily update FAILED $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          fi

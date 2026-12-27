@@ -1,0 +1,41 @@
+# Engine settings. Frozen at delivery (SHA-256 in docs/FREEZE.json). Changing any value = a new engine version.
+atr_period: 14            # Wilder ATR, causal
+fine_ratio: 0.5           # fine pivots (sub-wave counting) use k x fine_ratio
+clear_confidence: 40      # a count is "clear" when valid and its confidence >= this
+softmax_temperature: 0.1  # confidence = softmax(score / T) over the best count and two alternatives
+
+frames:                   # one wave degree per frame
+  weekly: {k: 2.5, degree: Primary,      log_scale: true,  window: 16, log_from: "2023-01-01", chart_from: "2015-01-01"}
+  daily:  {k: 3.0, degree: Intermediate, log_scale: false, window: 14, log_from: "2023-01-01", chart_from: "2021-01-01"}
+  hourly: {k: 3.0, degree: Minor,        log_scale: false, window: 14, log_from: "2025-01-01", chart_from: "2000-01-01"}
+  m15:    {k: 3.0, degree: Minute,       log_scale: false, window: 14, log_from: "2000-01-01", chart_from: "2000-01-01"}
+
+priors:                   # simplicity prior used when several valid counts exist
+  impulse: 1.0
+  zigzag: 0.9
+  flat: 0.8
+  diagonal: 0.6
+  triangle: 0.6
+  wxy: 0.5
+  truncated: 0.4
+  wxyxz: 0.3
+
+weights:                  # guideline score weights (renormalised over the parts that apply)
+  prior: 0.30
+  fib: 0.25
+  alternation: 0.10
+  time: 0.10
+  momentum: 0.10
+  structure: 0.10
+  coverage: 0.05
+
+limits:                   # definitions that separate patterns (not tuning knobs)
+  zigzag_max_b: 0.9       # zigzag B retraces less than 90% of A
+  flat_min_b: 0.9         # flat B retraces at least 90% of A
+  flat_max_b: 2.0         # expanded flat B at most 200% of A
+  flat_max_c: 2.618       # expanded flat C at most 261.8% of A
+  w3_min_time_vs_w1: 0.382
+
+signal:
+  t1: 1.0                 # T1 = w2 end + 1.000 x w1 length
+  t2: 1.618               # T2 = w2 end + 1.618 x w1 length

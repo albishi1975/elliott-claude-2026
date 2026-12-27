@@ -1,0 +1,9 @@
+phase,point,time_utc,five_hour_pct,weekly_all_pct,model,note
+planning,before,2026-12-27 12:57,4,5,claude-opus-5-5,plan + snapshot builder (shared files; before the start signal)
+engine,before,2026-12-27 13:22,5,5,claude-opus-5-5,start signal received; snapshot fingerprint verified
+engine,after,2026-12-27 13:41,6,5,claude-opus-5-5,engine + sealed log + repaint/rule tests done (runs 1-3; run 3 final)
+report,before,2026-12-27 13:41,6,5,claude-opus-5-5,results report
+report,after,2026-12-27 13:58,7,5,claude-opus-5-5,report + update pipeline + site data built and checked
+dashboard,agent,2026-12-27 13:58,,,claude-sonnet-5-6,UI agent (site/index.html app.js style.css): 132782 sub-agent tokens 29 tool calls 228 s
+pine,before,2026-12-27 13:58,7,5,claude-opus-5-5,Pine script + python twin + match check
+pine+freeze,after,2026-12-27 14:09,8,5,claude-opus-5-5,Pine + twin + match check + freeze 075dcbfb; session context 302k of 400k tokens
