@@ -85,3 +85,18 @@ Data: snapshot 2026-12-24 (fingerprint 9043f4ce…) — 54 symbols — full tabl
 - 100% coverage means the engine always offers a count, not that the count is right; the judge's hand-labelled segments (±3 bars) decide that.
 - One k per frame, no per-symbol tuning.
 - Weekly signals are display only (22); past 15m signals are not scored (bonus is live-window only).
+
+---
+
+## حكم الفجوة فوق الهدف (2026-12-27) — Judge's gap-above-target ruling
+الحكم: افتتاح شمعة الدخول ≥ T1 (صاعد) أو ≤ T1 (هابط) = T1 محقق بقيمة +1R. يغيّر الاحتساب فقط؛ السجل المختوم لم يتغير.
+كل الإشارات «الملغاة» في سجلي كانت من هذا النوع (يومي 19، ساعة 47؛ لا توجد أي فجوة عبر الوقف عند الدخول). محسوبة من السجل المختوم وحده:
+Ruling: an entry-bar open beyond T1 counts as T1 hit, +1R (scoring only; the sealed log is unchanged). Every void in my log is of this
+kind (daily 19, hourly 47; no entry gap through the stop). Computed from the sealed log only:
+
+| الفريم Frame | القاعدة Rule | مغلقة Closed | إصابة T1 | متوسط R | أقصى تراجع Max DD |
+|---|---|---|---|---|---|
+| daily | محرك / engine (void excluded) | 79 | 69.6% | +0.03 | 10.3R |
+| daily | **الحكم / judge** | **98** | **75.5%** | **+0.22** | **8.8R** |
+| hourly | محرك / engine | 293 | 62.8% | −0.02 | 14.2R |
+| hourly | **الحكم / judge** | **340** | **67.9%** | **+0.12** | **11.4R** |
