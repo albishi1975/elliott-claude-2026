@@ -7,3 +7,4 @@ report,after,2026-12-27 13:58,7,5,claude-opus-5-5,report + update pipeline + sit
 dashboard,agent,2026-12-27 13:58,,,claude-sonnet-5-6,UI agent (site/index.html app.js style.css): 132782 sub-agent tokens 29 tool calls 228 s
 pine,before,2026-12-27 13:58,7,5,claude-opus-5-5,Pine script + python twin + match check
 pine+freeze,after,2026-12-27 14:09,8,5,claude-opus-5-5,Pine + twin + match check + freeze 075dcbfb; session context 302k of 400k tokens
+publish,after,2026-12-27 14:47,9,5,claude-opus-5-5,GitHub repo + Pages + first Actions run (success) + delivery links

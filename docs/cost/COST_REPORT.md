@@ -12,7 +12,8 @@ sub-agent tokens as reported by the tool. Compare only within the platform.
 | التقرير + خط التحديث + بيانات الداشبورد / report + update + site data | Opus 5.5 | 6% → 7% | 5% → 5% | |
 | واجهة الداشبورد / dashboard UI | **Sonnet 5.6** (وكيل فرعي) | — | — | 132,782 رمزًا، 29 استدعاء، 228 ث |
 | Pine + المطابقة + التجميد / Pine + match + freeze | Opus 5.5 | 7% → 8% | 5% → 5% | |
-| **المجموع حتى التجميد / total to freeze** | | **4% → 8%** | **5% → 5%** | Fable 0% |
+| النشر: GitHub + Pages + أول تشغيل تلقائي / publish | Opus 5.5 | 8% → 9% | 5% → 5% | |
+| **المجموع حتى التسليم / total to delivery** | | **4% → 9%** | **5% → 5%** | Fable 0% |
 
 **توزيع النماذج / allocation:** Opus 5.5 للتصميم والمحرك والاختبارات وPine (العمل الذي يحتاج دقة)؛ Sonnet للواجهة (عمل HTML/JS ميكانيكي
 من عقد بيانات مكتوب)؛ لا مراجعة متعددة الوكلاء. التفاصيل الخام: `docs/cost/usage_log.csv`.
