@@ -1,5 +1,14 @@
 # نشر المؤشر على TradingView — Publishing the indicator
 
+> **الملحق M (2026-12-28) — الشكل الحالي:** لون الموجة يدل على درجتها لا على اتجاهها: الأولية (أسبوعي) بنفسجي ①②③، المتوسطة (يومي) برتقالي
+> (1)(2)(3)، الصغرى (ساعة) أزرق 1 2 3، الدقيقة (15 دقيقة) رمادي i ii iii. الأخضر والأحمر للإشارات والوقف والأهداف فقط. على الشارت اليومي
+> تظهر موجات الأسبوعي بخط بنفسجي عريض وأرقام أكبر. اللوحة المختصرة: صف لكل فريم (أعلى / الحالي / أدنى) بالدرجة والاتجاه وإعداد الموجة 3
+> والحكم «يعزز ✓» أو «يعاكس ✗»، ثم مستويات الإعداد الحي ونسبة الإصابة ومتوسط R. القراءة وآخر الإشارات في «لوحة كاملة».
+> **Addendum M — current look:** wave colour shows degree, not direction: Primary (weekly) purple, Intermediate (daily) orange, Minor (1H)
+> blue, Minute (15m) grey; green/red for signals, stops and targets only. On a daily chart the weekly swings show thick purple with larger
+> numbers. Short panel: one row per frame (higher / this / lower) with degree, swing, wave-3 setup and «Supports ✓» / «Against ✗»; then the
+> live levels, hit rate and mean R. Reading and recent signals behind «Full panel».
+
 > **الملحق K (2026-12-28) — الشكل الحالي (يحل محل وصف الملحق J أدناه):** المؤشر في جزء مستقل أسفل الشارت وفيه اللوحة؛ الرسومات السعرية
 > على الشارت نفسه. علامة صغيرة «موجة 3» على شمعة التأكيد لا تتغير بعدها، والنتيجة ✓ / ✗ / ملغاة علامة على شمعة الخروج. للإعداد الحي:
 > 0-1-2، وسهم متقطع واحد إلى (3) = الهدف 2 (مكتوب «إذا تأكد» قبل التأكيد)، ووسوم الإلغاء/الوقف والتأكيد والهدفين. صفقة مفتوحة تُعرض قبل

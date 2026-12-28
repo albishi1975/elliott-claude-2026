@@ -214,3 +214,25 @@ the panel and all the information in one box (he places the pane above his MACD;
 4. Trade logic untouched: the 252 trade-state lines equal the 4561775b edition; no drawing line changes state. Engine, sealed log
    (31,849 rows, head a8fb1b22) and numbers unchanged. Not compiled by me (TradingView blocked in my browser).
 Re-frozen: fingerprint `4702fba580e454b63946d2d239efd9ec8041d2d61ab8d22c12d1603bcbd1e51b`; the K edition is kept in …_BACKUP/freeze_1f12bf90_before_addendumK/ewc_wave3_K_52a7d795.pine.
+
+## Addendum M — 2026-12-28: colour by degree, the higher degree, frame alignment (owner's instruction, display only)
+**Why:** the owner could not tell waves apart by degree or colour, found the panel crowded, and could not read whether the higher or
+lower frame supports the current one. He asked me to look at how known Elliott analysts and sites draw. What I found: colour marks the
+degree, not up/down (TradingView «Elliott Wave Atlas»); Prechter/EWI notation ① / (1) / 1 / i (StockCharts, Chip Anderson 2010); no
+single colour standard; the higher frame sets the bias and the lower frame times the entry, and a higher-frame pivot counts only once
+its bar has closed (zSph «Wave Degree Timing», «EW Convergence HUD»); Elliott Wave Forecast marks reaction areas as boxes.
+1. Waves coloured by degree: Primary purple, Intermediate orange, Minor blue, Minute grey (zigzag, 0-1-2, scenario). Green/red stay for
+   signals, stops and targets only.
+2. The higher degree on the chart: the same causal zigzag and wave-3 rule (engine k per frame) run on the next frame up through
+   `request.security(..., f_ctx()[1], lookahead_on)` = the last fully closed higher bar only; its last swings drawn thick in its colour,
+   its live 0-1-2 labelled in its notation, larger.
+3. Panel, short by default: rows higher / this / lower frame (degree, swing, wave-3 setup, confirm/cancel, verdict «يعزز ✓» / «يعاكس ✗»
+   against this frame's live setup, else its swing); then the live levels with hit rate and mean R; the opposite setup. Reading line
+   and recent signals behind «لوحة كاملة». Lower frame via `lookahead_off`.
+4. The wave-3 end as a light box between T1 and T2, only right of the last bar.
+5. Checks: the frame-context zigzag is line-for-line the main zigzag (55 lines, names mapped); a Python twin on frozen bars reads e.g.
+   LLY daily falling vs weekly rising = «يعاكس», META weekly waiting rising at 779.82 / 558.68 like the daily = «يعزز». The context keeps
+   one waiting setup and one trade (simplified), is never traded or counted, and is not the engine's full count (that stays in Mode B).
+6. Trade logic untouched: the 252 trade-state lines equal the 4561775b edition; no new line changes state. Engine, sealed log
+   (31,849 rows, head a8fb1b22) and numbers unchanged. Not compiled by me (TradingView blocked in my browser).
+Re-frozen: fingerprint `48d2b554f5fc0a5989d2fd84e6433a336ee27132ed31384c1eea420a34eef61e`; the L edition and FREEZE.json are kept in …_BACKUP/freeze_4702fba5_before_addendumM.
