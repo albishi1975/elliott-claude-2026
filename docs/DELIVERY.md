@@ -9,7 +9,7 @@
 | 5 | تقرير النتائج / results report | [RESULTS.md](RESULTS.md) · [RESULTS_NUMBERS.md](RESULTS_NUMBERS.md) |
 | 6 | سجل النماذج والتكلفة / model and cost log | [COST_REPORT.md](cost/COST_REPORT.md) · [usage_log.csv](cost/usage_log.csv) |
 | — | الخطة والملاحق / plan and addenda A–G | [BUILD_PLAN.md](BUILD_PLAN.md) |
-| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `4561775bc367a5889927677b549edcdb7af8f4c2585f279dc9514805a4edda4b (run 6, Addendum H; was 075dcbfb…)` |
+| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `897417adacff7fc89decaa68ad17a9b7ea79902382ff4a47da35f53cdcef38b0 (Addendum I, 2026-12-28 09:46 UTC: Pine display only; before it 4561775b… run 6, and 075dcbfb… at delivery)` |
 | — | المستودع / repository | https://github.com/albishi1975/elliott-claude-2026 |
 | — | التحديث اليومي / daily update | [.github/workflows/daily.yml](../.github/workflows/daily.yml) — weekdays 23:30 UTC |
 

@@ -154,3 +154,16 @@ Ordered by the judge (final-round prompt). Same frozen snapshot only; no new dat
    only when mode B is used; T2 line off by default.
 6. **Cut test widened** (`tests/test_repaint.py`): all 54 symbols, one random cut in the daily, hourly and 15m windows each, reruns at
    +0 and +100 bars, every event of all four frames compared (was 8 symbols × weekly/daily/hourly).
+
+## Addendum I — 2026-12-28 09:46 UTC: Arabic display in Pine (owner's instruction, display only)
+**Why:** the owner found the Pine text English-only and the panel at the top right covering the chart.
+He told me to go ahead without going back to the judge (2026-12-28, live-window day 1). This addendum records that openly.
+1. `pine/ewc_wave3.pine`: input «Language / اللغة» (Arabic by default) for signal labels, outcome tags, Mode B status and the panel;
+   bilingual input titles; panel compact by default (one line, bottom left, small text; position: 6 choices; text size: 3 choices);
+   the full panel puts the Arabic labels on the right.
+2. **Nothing else changed.** Proof: once every `f_t("عربي", "English")` is put back to its English text, the 279 lines from the
+   zigzag to the confirmation step are byte-identical to the 4561775b edition. Engine, sealed log (31,849 rows, head a8fb1b22),
+   report numbers and the 100% engine/Pine match are unchanged. The panel shows the same values.
+3. Re-frozen: fingerprint `897417adacff7fc89decaa68ad17a9b7ea79902382ff4a47da35f53cdcef38b0`. The earlier Pine and FREEZE.json
+   are kept outside the repo (…_BACKUP/freeze_4561775b_before_addendumI).
+4. **Not checked by me:** TradingView compiling and the Arabic rendering. TradingView is blocked in my browser, so the owner checks it.

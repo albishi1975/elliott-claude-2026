@@ -2,6 +2,8 @@
 
 > **الجولة الأخيرة — run 6 (الملحق H، 2026-12-27 18:04 UTC) يحلّ محل أرقام run 5 أدناه.** بصمة المحرك `4561775b…`، السجل 31,849 صفًا، آخر بصمة `a8fb1b22…`.
 > **Final round — run 6 (Addendum H) supersedes the run-5 numbers below.** Engine `4561775b…`, log 31,849 rows, head `a8fb1b22…`.
+> **الملحق I (2026-12-28):** عربية في Pine ولوحة بسطر واحد، للعرض فقط؛ البصمة الآن `897417ad…`، والمحرك والسجل وكل الأرقام هنا لم تتغير.
+> **Addendum I (2026-12-28):** Arabic in Pine and a one-line panel, display only; fingerprint now `897417ad…`; engine, log and every number here unchanged.
 
 ### ما الذي أُصلح — What was fixed (details: BUILD_PLAN.md, Addendum H)
 | # | العيب الذي أثبته الحكم / Judge's finding | الإصلاح / Fix | الدليل بعد الإصلاح / Evidence after |
