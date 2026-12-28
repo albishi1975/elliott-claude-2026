@@ -46,3 +46,4 @@
 - 2026-12-28 09:46 UTC Addendum I (owner, no judge round): Pine Arabic/English display + compact one-line panel at bottom left; trade logic byte-identical (279 lines); freeze 897417ad; log unchanged 31,849 / a8fb1b22.
 - 2026-12-28 Addendum J (owner): Pine drawing redesign + future wave 3-4-5 scenario + alternative; trade-state code byte-identical (258 lines); freeze 1f12bf90; log unchanged.
 - 2026-12-28 Addendum K (owner; ideas from a GPT consultation, credited): Pine panel in its own pane, results on the exit bar, open trade first, opposite setup; trade-state code identical (252 lines); log unchanged.
+- 2026-12-28 Addendum L (owner): Pine earlier 0-1-2 for each shown signal, engine degree notation, 9 panel positions, recent-signals list; trade-state identical; log unchanged.

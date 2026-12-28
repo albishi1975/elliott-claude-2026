@@ -203,3 +203,14 @@ trade-state lines equal the 4561775b edition; no drawing line changes a counter,
 (31,849 rows, head a8fb1b22) and all numbers unchanged. GPT's own report showed the Addendum J script running on TradingView (MRNA 1D:
 13 signals, 7 / 3 / 3); this edition is not compiled by me (TradingView is blocked in my browser).
 Re-frozen: fingerprint `52a7d795466d9b395e1f4904a58bed7c0c87d600e0730947fa21a9b6e2576646`; the previous edition and FREEZE.json are kept in …_BACKUP/freeze_1f12bf90_before_addendumK.
+
+## Addendum L — 2026-12-28: earlier waves and degree in Pine (owner's instruction, display only)
+**Why:** the owner saw several wave-3 marks without knowing their degree or the waves before them, and wanted every placement option for
+the panel and all the information in one box (he places the pane above his MACD; pane order is a TradingView setting, not code).
+1. For every signal still shown, its 0-1-2 is drawn (thin, faded; the live setup bold), each pivot labelled once.
+2. Wave numbers use the engine's degree for the timeframe (config.yaml): weekly Primary ①②③, daily Intermediate (1)(2)(3),
+   1H Minor 1 2 3, 15m Minute i ii iii; the panel's reading line names the degree; signal marks read «موجة (3)» on daily, etc.
+3. Panel: nine positions; a «recent signals» block (up to 5: direction, entry, stop, T1, entry date, result taken from the exit mark).
+4. Trade logic untouched: the 252 trade-state lines equal the 4561775b edition; no drawing line changes state. Engine, sealed log
+   (31,849 rows, head a8fb1b22) and numbers unchanged. Not compiled by me (TradingView blocked in my browser).
+Re-frozen: fingerprint `4702fba580e454b63946d2d239efd9ec8041d2d61ab8d22c12d1603bcbd1e51b`; the K edition is kept in …_BACKUP/freeze_1f12bf90_before_addendumK/ewc_wave3_K_52a7d795.pine.

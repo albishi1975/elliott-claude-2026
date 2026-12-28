@@ -8,6 +8,8 @@
 // an alternative path, level tags on the right, a full panel without mixed-language cells. Display only: no trade rule changed.
 // Addendum K (2026-12-28): ideas from a GPT consultation, built here: panel in its own pane, results marked on the exit bar
 // (no past label edited), the open trade first, the opposite live setup, wave-3 end drawn once. Display only.
+// Addendum L (2026-12-28): the 0-1-2 before every signal shown, wave numbers in the engine's degree notation per timeframe,
+// panel with nine positions and a list of the recent signals. Display only.
 indicator("EWC — Elliott wave-3 (Claude engine)", shorttitle = "EWC W3", overlay = false, max_labels_count = 500, max_lines_count = 500, max_bars_back = 5000)
 
 // ---------------------------------------------------------------- inputs
@@ -27,7 +29,8 @@ showOpp = input.bool(true, "Opposite live setup / الإعداد المعاكس 
 mkSizeIn = input.string("Small", "Signal marker size / حجم علامة الإشارة", options = ["Tiny", "Small", "Normal"], group = grpV)
 lblSizeIn = input.string("Normal", "Wave and level text / نص الموجات والمستويات", options = ["Small", "Normal", "Large"], group = grpV)
 showTable = input.bool(true, "Panel in its own pane / اللوحة في جزء مستقل", group = grpV)
-tblPosIn = input.string("Middle center", "Panel position / مكان اللوحة", options = ["Middle center", "Top center", "Bottom center", "Middle left", "Middle right"], group = grpV)
+showPast = input.bool(true, "Earlier waves of each signal / الموجات السابقة لكل إشارة", group = grpV)
+tblPosIn = input.string("Middle center", "Panel position / مكان اللوحة", options = ["Top left", "Top center", "Top right", "Middle left", "Middle center", "Middle right", "Bottom left", "Bottom center", "Bottom right"], group = grpV)
 tblSizeIn = input.string("Large", "Panel numbers size / حجم أرقام اللوحة", options = ["Normal", "Large", "Huge"], group = grpV)
 showT2 = input.bool(false, "Mode B: show T2 line / إظهار الهدف 2", group = grpV)
 grpB = "Mode B — the engine's count / الوضع ب: عدّ المحرك"
@@ -38,6 +41,12 @@ mkSize = f_size(mkSizeIn)
 lblSize = f_size(lblSizeIn)
 color colUp = #26a69a
 color colDn = #ef5350
+// wave degree = the engine's degree for this timeframe (config.yaml): weekly Primary, daily Intermediate, 1H Minor, 15m Minute
+string DEG = timeframe.isweekly or timeframe.ismonthly ? "P" : timeframe.isintraday ? (timeframe.multiplier >= 60 ? "m" : "u") : "I"
+var array<string> CIRC = array.from("0", "①", "②", "③", "④", "⑤")
+var array<string> ROM = array.from("0", "i", "ii", "iii", "iv", "v")
+f_w(int n) => n == 0 ? "0" : DEG == "P" ? CIRC.get(n) : DEG == "I" ? "(" + str.tostring(n) + ")" : DEG == "m" ? str.tostring(n) : ROM.get(n)
+degName = DEG == "P" ? f_t("الأولية", "Primary") : DEG == "I" ? f_t("المتوسطة", "Intermediate") : DEG == "m" ? f_t("الصغرى", "Minor") : f_t("الدقيقة", "Minute")
 engText = input.text_area("", "Engine count line", group = grpB, tooltip = "Dashboard → Symbol → «نسخ إلى Pine / Copy for Pine», paste here")
 
 int autoT = timeframe.isintraday ? (timeframe.multiplier >= 60 ? timestamp("America/New_York", 2024, 1, 30, 9, 30) : timestamp("America/New_York", 2026, 10, 1, 9, 30)) : timestamp("America/New_York", 2015, 1, 1, 12, 0)   // 2015-01-01 = holiday: first bar is 2015-01-02 however TradingView stamps daily bars
@@ -170,7 +179,7 @@ f_open(Sig s) =>
     if showSig or s.isB
         bool up = s.d == 1
         color cS = up ? colUp : colDn
-        s.lb := label.new(bar_index, up ? low : high, (s.isB ? f_t("المحرك ", "B ") : "") + f_t("موجة 3", "W3"), yloc = up ? yloc.belowbar : yloc.abovebar, color = cS, textcolor = cS, style = up ? label.style_triangleup : label.style_triangledown, size = mkSize, tooltip = f_tip(s), force_overlay = true)
+        s.lb := label.new(bar_index, up ? low : high, (s.isB ? f_t("المحرك ", "B ") : "") + f_t("موجة ", "W") + f_w(3), yloc = up ? yloc.belowbar : yloc.abovebar, color = cS, textcolor = cS, style = up ? label.style_triangleup : label.style_triangledown, size = mkSize, tooltip = f_tip(s), force_overlay = true)
         s.ls := line.new(bar_index, s.stop, bar_index + 1, s.stop, color = color.new(colDn, 30), width = 1, force_overlay = true)
         s.lt := line.new(bar_index, s.t1, bar_index + 1, s.t1, color = color.new(colUp, 30), width = 1, force_overlay = true)
         if not s.isB
@@ -356,20 +365,27 @@ var array<line> pjL = array.new<line>()
 var array<label> pjB = array.new<label>()
 var array<float> pjY = array.new<float>()
 var bool mg = false
+var array<int> labBars = array.new<int>()
 f_pos(string z) =>
     switch z
         "Top center" => position.top_center
         "Bottom center" => position.bottom_center
         "Middle left" => position.middle_left
         "Middle right" => position.middle_right
+        "Top left" => position.top_left
+        "Top right" => position.top_right
+        "Bottom left" => position.bottom_left
+        "Bottom right" => position.bottom_right
         => position.middle_center
 color fg = chart.fg_color
-var table tb = table.new(f_pos(tblPosIn), 6, 8, frame_width = 0, border_width = 1, border_color = chart.bg_color)
+var table tb = table.new(f_pos(tblPosIn), 6, 13, frame_width = 0, border_width = 1, border_color = chart.bg_color)
 f_c(int i) => AR ? 5 - i : i
 f_hd(int i, int row, string tx) =>
     table.cell(tb, f_c(i), row, tx, text_color = color.new(fg, 35), text_size = size.small, bgcolor = color.new(fg, 95))
 f_val(int i, int row, string tx, color c) =>
     table.cell(tb, f_c(i), row, tx, text_color = c, text_size = f_size(tblSizeIn), bgcolor = color.new(fg, 91))
+f_sm(int i, int row, string tx, color c) =>
+    table.cell(tb, f_c(i), row, tx, text_color = c, text_size = size.small, bgcolor = color.new(fg, 97))
 f_note(int i, int row, string tx) =>
     table.cell(tb, f_c(i), row, tx, text_color = color.new(fg, 40), text_size = size.small, bgcolor = color.new(fg, 95))
 f_pl(int x1, float y1, int x2, float y2, color c, string st, int w) =>
@@ -402,6 +418,7 @@ if barstate.islast
         label.delete(b)
     pjB.clear()
     pjY.clear()
+    labBars.clear()
     int xb0 = bar_index - 30
     if not na(bInval)
         lInv := line.new(xb0, bInval, bar_index, bInval, extend = extend.right, color = colDn, style = line.style_dashed, width = 2, force_overlay = true)
@@ -477,13 +494,16 @@ if barstate.islast
             int w1 = math.max(b1 - b0, 1)
             f_pl(b0, q0, b1, q1, cS, line.style_solid, 2)
             f_pl(b1, q1, b2, q2, cS, line.style_solid, 2)
-            f_pb(b0, q0, "0", cS, up ? label.style_label_up : label.style_label_down, f_t("بداية الموجة 1: ", "Wave-1 start: ") + f_px(q0))
-            f_pb(b1, q1, "1", cS, up ? label.style_label_down : label.style_label_up, f_t("نهاية الموجة 1: ", "Wave-1 end: ") + f_px(q1))
-            f_pb(b2, q2, "2", cS, up ? label.style_label_up : label.style_label_down, f_t("نهاية الموجة 2، تصحيح ", "Wave-2 end, retracement ") + str.tostring(100 * math.abs(q1 - q2) / L1, "#.#") + "%")
+            labBars.push(b0)
+            labBars.push(b1)
+            labBars.push(b2)
+            f_pb(b0, q0, f_w(0), cS, up ? label.style_label_up : label.style_label_down, f_t("بداية الموجة 1: ", "Wave-1 start: ") + f_px(q0))
+            f_pb(b1, q1, f_w(1), cS, up ? label.style_label_down : label.style_label_up, f_t("نهاية الموجة 1: ", "Wave-1 end: ") + f_px(q1))
+            f_pb(b2, q2, f_w(2), cS, up ? label.style_label_up : label.style_label_down, f_t("نهاية الموجة 2، تصحيح ", "Wave-2 end, retracement ") + str.tostring(100 * math.abs(q1 - q2) / L1, "#.#") + "%")
             // the likely wave-3 end (= T2), drawn once; conditional while the setup waits
             int x3 = x0 + math.min(math.max(int(math.round(1.618 * w1)) - (x0 - b2), 15), 80)
             f_pl(x0, close, x3, act.t2, color.new(cS, 20), line.style_dashed, 2)
-            f_pb(x3, act.t2, st == "setup" ? f_t("(3)\nإذا تأكد", "(3)\nif confirmed") : "(3)", cS, up ? label.style_label_down : label.style_label_up, f_t("سيناريو: النهاية المرجّحة للموجة 3 عند 1.618 × الموجة 1. سيناريو وليس صفقة، والزمن تقريبي.", "Scenario: likely wave-3 end at 1.618 × wave 1. A scenario, not a trade; timing is rough."))
+            f_pb(x3, act.t2, st == "setup" ? f_w(3) + f_t("\nإذا تأكد", "\nif confirmed") : f_w(3), cS, up ? label.style_label_down : label.style_label_up, f_t("سيناريو: النهاية المرجّحة للموجة 3 عند 1.618 × الموجة 1. سيناريو وليس صفقة، والزمن تقريبي.", "Scenario: likely wave-3 end at 1.618 × wave 1. A scenario, not a trade; timing is rough."))
             int xE = x0 + 2
             int xF = x0 + 9
             f_lvl(x0, xE, act.stop, st == "setup" ? f_t("الإلغاء", "Cancel") : f_t("الوقف", "Stop"), colDn, f_t("نهاية الموجة 2", "Wave-2 end"))
@@ -491,6 +511,25 @@ if barstate.islast
                 f_lvl(x0, xF, act.trig, f_t("التأكيد", "Confirm"), fg, f_t("إغلاق بعد نهاية الموجة 1 يؤكد الموجة 3", "A close beyond the wave-1 end confirms wave 3"))
             f_lvl(x0, st == "setup" ? xE : xF, act.t1, f_t("الهدف 1", "T1"), colUp, f_t("1.0 × الموجة 1: خروج المحرك", "1.0 × wave 1: the engine's exit"))
             f_lvl(x0, st == "setup" ? xF : xE, act.t2, f_t("الهدف 2", "T2"), color.new(colUp, 25), f_t("1.618 × الموجة 1: سيناريو لنهاية الموجة 3", "1.618 × wave 1: a scenario for the wave-3 end"))
+    // the 0-1-2 before each signal still shown, newest first; a pivot already labelled keeps its first label
+    if showPast and shown.size() > 0
+        for k = shown.size() - 1 to 0
+            Sig h = shown.get(k)
+            array<string> hp = str.split(h.key, "|")
+            int h0 = hp.size() > 1 ? int(str.tonumber(hp.get(1))) : -1
+            int hx = h0 >= 0 ? pvI.indexof(h0) : -1
+            if hx >= 0 and hx + 2 < pvI.size()
+                bool hu = h.d == 1
+                color hc = color.new(hu ? colUp : colDn, 45)
+                for j = 0 to 2
+                    int hb = pvI.get(hx + j)
+                    float hq = pvP.get(hx + j)
+                    if j > 0
+                        f_pl(pvI.get(hx + j - 1), pvP.get(hx + j - 1), hb, hq, hc, line.style_solid, 1)
+                    if not labBars.includes(hb)
+                        labBars.push(hb)
+                        bool isLow = (j == 1) != hu
+                        f_pb(hb, hq, f_w(j), hc, isLow ? label.style_label_up : label.style_label_down, f_t("الموجة ", "Wave ") + f_w(j) + " · " + degName + " · " + f_px(hq))
     if not na(opp) and showOpp
         color cO = opp.d == 1 ? colUp : colDn
         int xG = x0 + 16
@@ -564,6 +603,7 @@ if barstate.islast
                 rd := f_t("تأكدت الموجة 3، والدخول عند افتتاح الشمعة التالية.", "Wave 3 confirmed; entry at the next bar's open.")
             else
                 rd := f_t("صفقة موجة 3 مفتوحة: الخروج عند الهدف 1 أو الوقف، والهدف 2 سيناريو لنهاية الموجة وليس صفقة.", "Wave-3 trade open: exit at T1 or the stop; T2 is a scenario for the wave's end, not a trade.")
+        rd := f_t("درجة الموجات على هذا الفريم: ", "Wave degree on this timeframe: ") + degName + ". " + rd
         if not na(opp) and showOpp
             rd += f_t(" ويوجد إعداد معاكس حي، وقد يلغي تأكيد أحدهما الآخر.", " An opposite setup is also live; confirming one may cancel the other.")
         table.cell(tb, 0, 5, rd, text_color = fg, text_size = size.normal, text_halign = AR ? text.align_right : text.align_left)
@@ -575,3 +615,31 @@ if barstate.islast
             f_note(1, 6, bHead == "" ? "—" : bHead)
             f_note(2, 6, bStatus == "" ? "—" : bStatus)
             f_note(3, 6, f_t("الإبطال ", "Invalidation ") + f_px(bInval))
+        table.clear(tb, 0, 7, 5, 12)
+        if shown.size() > 0
+            f_hd(0, 7, f_t("آخر الإشارات", "Recent signals"))
+            f_hd(1, 7, f_t("الدخول", "Entry"))
+            f_hd(2, 7, f_t("الوقف", "Stop"))
+            f_hd(3, 7, f_t("الهدف 1", "T1"))
+            f_hd(4, 7, f_t("تاريخ الدخول", "Entry date"))
+            f_hd(5, 7, f_t("النتيجة", "Result"))
+            int r = 8
+            for k = shown.size() - 1 to math.max(shown.size() - 5, 0)
+                Sig h = shown.get(k)
+                string res = f_t("مفتوحة", "open")
+                color rc = fg
+                string dt = "—"
+                if na(h.entryBar)
+                    res := f_t("الدخول التالي", "entry next")
+                else
+                    dt := str.format_time(time[bar_index - h.entryBar], "yyyy-MM-dd", "America/New_York")
+                if not na(h.lx)
+                    res := label.get_text(h.lx)
+                    rc := res == "✓" ? colUp : res == "✗" ? colDn : color.gray
+                f_sm(0, r, (h.d == 1 ? f_t("صاعدة ", "up ") : f_t("هابطة ", "down ")) + f_w(3), h.d == 1 ? colUp : colDn)
+                f_sm(1, r, f_px(h.entry), fg)
+                f_sm(2, r, f_px(h.stop), colDn)
+                f_sm(3, r, f_px(h.t1), colUp)
+                f_sm(4, r, dt, fg)
+                f_sm(5, r, res, rc)
+                r += 1
