@@ -1,5 +1,19 @@
 # نشر المؤشر على TradingView — Publishing the indicator
 
+> **الملحق J (2026-12-28) — ما يظهر الآن على الشارت (يحل محل وصف اللوحة والملصقات أدناه):**
+> - ملصق «موجة 3» بمثلث تحت الشمعة أو فوقها، وتُضاف تحته النتيجة (✓ الهدف / ✗ الوقف / ملغاة). التفاصيل كاملة عند تمرير الفأرة.
+> - للإعداد أو الصفقة الحيّة فقط: الموجات 0-1-2 بخط عريض، ثم سيناريو متقطع (3) عند 1.618 × الموجة 1، و(4) تصحيح 38.2%، و(5) بطول الموجة 1،
+>   مع السعر تحت كل رقم؛ وخط أحمر متقطع «بديل»: إغلاق بعد نهاية الموجة 2 يُلغي العدّ، والمستوى التالي بداية الموجة 1. الزمن تقريبي فقط.
+> - وسوم الوقف والتأكيد والهدفين يمين آخر شمعة. اللوحة أسفل اليسار بلا إطار، كل خلية بلغة واحدة.
+> - مثال AAPL يومي: صفقة موجة 3 مفتوحة؛ 0 = 273.75، 1 = 344.57، 2 = 300.00؛ الهدف 1 370.82، الهدف 2 و(3) 414.59، (4) 370.82، (5) 441.64، البديل 273.75.
+> - لا يُرسم سيناريو حين لا يوجد إعداد حيّ (مثل MRNA يومي الآن)؛ اللوحة تقول «لا يوجد إعداد نشط».
+>
+> **Addendum J — what the chart shows now (supersedes the panel/label description below):** «W3» triangle labels with the outcome added
+> under them and full details on hover; for the live setup or trade only: 0-1-2 drawn bold, a dashed scenario (3) = 1.618 × wave 1,
+> (4) = 38.2% retracement, (5) = wave 1, prices under each number, and a red dashed «Alt» path (a close beyond the wave-2 end voids the count;
+> next level = wave-1 start). Timing is a rough guide. Level tags right of the last bar; panel bottom left, no frame, one language per cell.
+> AAPL 1D example: open wave-3 trade; 0 = 273.75, 1 = 344.57, 2 = 300.00; T1 370.82, T2 = (3) 414.59, (4) 370.82, (5) 441.64, Alt 273.75.
+
 الملف / File: `pine/ewc_wave3.pine` (Pine Script v6)
 
 ## العربية — خطوة بخطوة

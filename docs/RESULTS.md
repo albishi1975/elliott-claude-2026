@@ -4,6 +4,8 @@
 > **Final round — run 6 (Addendum H) supersedes the run-5 numbers below.** Engine `4561775b…`, log 31,849 rows, head `a8fb1b22…`.
 > **الملحق I (2026-12-28):** عربية في Pine ولوحة بسطر واحد، للعرض فقط؛ البصمة الآن `897417ad…`، والمحرك والسجل وكل الأرقام هنا لم تتغير.
 > **Addendum I (2026-12-28):** Arabic in Pine and a one-line panel, display only; fingerprint now `897417ad…`; engine, log and every number here unchanged.
+> **الملحق J (2026-12-28):** رسم Pine الجديد (سيناريو مستقبلي للموجات 3-4-5 وبديل) للعرض فقط؛ البصمة الآن `1f12bf90…`، ولا رقم هنا تغيّر.
+> **Addendum J (2026-12-28):** new Pine drawing (future wave 3-4-5 scenario and an alternative), display only; fingerprint now `1f12bf90…`; no number here changed.
 
 ### ما الذي أُصلح — What was fixed (details: BUILD_PLAN.md, Addendum H)
 | # | العيب الذي أثبته الحكم / Judge's finding | الإصلاح / Fix | الدليل بعد الإصلاح / Evidence after |

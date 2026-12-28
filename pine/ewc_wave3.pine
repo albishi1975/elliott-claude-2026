@@ -4,6 +4,8 @@
 // Python twin of mode A: pine/pine_mirror.py (match check: pine/MATCH_CHECK.md). Nothing here looks ahead:
 // a pivot is drawn only from the bar whose close confirms it.
 // Addendum I (2026-12-28): Arabic / English labels and panel, compact one-line panel. Display only: no trade rule changed.
+// Addendum J (2026-12-28): readable labels with details on hover, the active 0-1-2 drawn, a future wave-3/4/5 scenario and
+// an alternative path, level tags on the right, a full panel without mixed-language cells. Display only: no trade rule changed.
 indicator("EWC — Elliott wave-3 (Claude engine)", shorttitle = "EWC W3", overlay = true, max_labels_count = 500, max_lines_count = 500, max_bars_back = 5000)
 
 // ---------------------------------------------------------------- inputs
@@ -18,14 +20,20 @@ grpV = "Display / العرض"
 lang = input.string("العربية", "Language / اللغة", options = ["العربية", "English"], group = grpV)
 maxSig = input.int(3, "Last N signals / آخر N إشارات", minval = 1, maxval = 40, group = grpV)
 maxLegs = input.int(30, "Zigzag: last N legs / آخر N أضلاع", minval = 2, maxval = 200, group = grpV)
+showScen = input.bool(true, "Future scenario / السيناريو القادم", group = grpV)
+showAlt = input.bool(true, "Alternative scenario / السيناريو البديل", group = grpV)
+lblSizeIn = input.string("Normal", "Label size / حجم الملصقات", options = ["Small", "Normal", "Large"], group = grpV)
 showTable = input.bool(true, "Show the panel / إظهار اللوحة", group = grpV)
-compact = input.bool(true, "Compact panel, one line / لوحة مختصرة بسطر واحد", group = grpV)
-tblPosIn = input.string("Bottom left", "Panel position / مكان اللوحة", options = ["Bottom left", "Bottom center", "Bottom right", "Top left", "Top center", "Top right"], group = grpV)
-tblSizeIn = input.string("Small", "Panel text size / حجم الخط", options = ["Tiny", "Small", "Normal"], group = grpV)
+tblPosIn = input.string("Bottom left", "Panel position / مكان اللوحة", options = ["Bottom left", "Bottom center", "Bottom right", "Middle left", "Middle right", "Top left", "Top center", "Top right"], group = grpV)
+tblSizeIn = input.string("Normal", "Panel text size / حجم خط اللوحة", options = ["Small", "Normal", "Large"], group = grpV)
 showT2 = input.bool(false, "Mode B: show T2 line / إظهار الهدف 2", group = grpV)
 grpB = "Mode B — the engine's count / الوضع ب: عدّ المحرك"
 bool AR = lang == "العربية"
 f_t(string ar, string en) => AR ? ar : en
+f_size(string z) => z == "Small" ? size.small : z == "Large" ? size.large : size.normal
+lblSize = f_size(lblSizeIn)
+color colUp = #26a69a
+color colDn = #ef5350
 engText = input.text_area("", "Engine count line", group = grpB, tooltip = "Dashboard → Symbol → «نسخ إلى Pine / Copy for Pine», paste here")
 
 int autoT = timeframe.isintraday ? (timeframe.multiplier >= 60 ? timestamp("America/New_York", 2024, 1, 30, 9, 30) : timestamp("America/New_York", 2026, 10, 1, 9, 30)) : timestamp("America/New_York", 2015, 1, 1, 12, 0)   // 2015-01-01 = holiday: first bar is 2015-01-02 however TradingView stamps daily bars
@@ -139,12 +147,27 @@ var float sumR = 0.0
 var string bStatus = ""
 
 var array<Sig> shown = array.new<Sig>()
+f_px(float v) => na(v) ? "—" : str.tostring(v, format.mintick)
+f_tip(Sig s) =>
+    bool up = s.d == 1
+    float L1 = math.abs(s.t1 - s.stop)
+    string tip = f_t(up ? "موجة 3 صاعدة" : "موجة 3 هابطة", up ? "Wave 3 up" : "Wave 3 down")
+    tip += "\n" + f_t("التأكيد: إغلاق بعد نهاية الموجة 1 عند ", "Confirmed: a close beyond the wave-1 end at ") + f_px(s.trig)
+    tip += "\n" + f_t("الدخول: افتتاح الشمعة التالية ", "Entry: the next bar's open ") + f_px(s.entry)
+    tip += "\n" + f_t("الوقف (نهاية الموجة 2): ", "Stop (wave-2 end): ") + f_px(s.stop)
+    tip += "\n" + f_t("الهدف 1 (1.0 × الموجة 1): ", "T1 (1.0 × wave 1): ") + f_px(s.t1)
+    tip += "\n" + f_t("الهدف 2 (1.618 × الموجة 1): ", "T2 (1.618 × wave 1): ") + f_px(s.t2)
+    if not s.isB and L1 > 0
+        tip += "\n" + f_t("بداية الموجة 1: ", "Wave-1 start: ") + f_px(s.trig - s.d * L1)
+        tip += "\n" + f_t("تصحيح الموجة 2: ", "Wave-2 retracement: ") + str.tostring(100 * math.abs(s.trig - s.stop) / L1, "#.#") + "%"
+    tip
 f_open(Sig s) =>
     if showSig or s.isB
         bool up = s.d == 1
-        s.lb := label.new(bar_index, up ? low : high, (s.isB ? f_t("المحرك · ", "B ") : "") + (up ? f_t("موجة 3 ▲", "W3 ▲") : f_t("موجة 3 ▼", "W3 ▼")), color = up ? color.green : color.red, textcolor = color.white, size = size.tiny, style = up ? label.style_label_up : label.style_label_down)
-        s.ls := line.new(bar_index, s.stop, bar_index + 1, s.stop, color = color.orange, style = line.style_dotted)
-        s.lt := line.new(bar_index, s.t1, bar_index + 1, s.t1, color = color.teal, style = line.style_dotted)
+        color cS = up ? colUp : colDn
+        s.lb := label.new(bar_index, up ? low : high, (s.isB ? f_t("المحرك\n", "B\n") : "") + f_t("موجة 3", "W3"), yloc = up ? yloc.belowbar : yloc.abovebar, color = cS, textcolor = cS, style = up ? label.style_triangleup : label.style_triangledown, size = lblSize, tooltip = f_tip(s))
+        s.ls := line.new(bar_index, s.stop, bar_index + 1, s.stop, color = color.new(colDn, 30), width = 1)
+        s.lt := line.new(bar_index, s.t1, bar_index + 1, s.t1, color = color.new(colUp, 30), width = 1)
         if not s.isB
             shown.push(s)
             if shown.size() > maxSig
@@ -154,8 +177,10 @@ f_open(Sig s) =>
                 line.delete(o.lt)
 f_close(Sig s, string tag, color c) =>
     if not na(s.lb)
-        label.set_text(s.lb, label.get_text(s.lb) + " " + tag)
-        label.set_color(s.lb, c)
+        color cT = tag == f_t("✓ الهدف", "✓ T1") ? colUp : tag == f_t("✗ الوقف", "✗ stop") ? colDn : color.gray
+        label.set_text(s.lb, label.get_text(s.lb) + "\n" + tag)
+        label.set_textcolor(s.lb, cT)
+        label.set_tooltip(s.lb, f_tip(s) + "\n" + f_t("النتيجة: ", "Result: ") + tag)
         line.set_x2(s.ls, bar_index)
         line.set_x2(s.lt, bar_index)
 
@@ -314,64 +339,161 @@ if setups.size() > 0
 
 plot(na, "EWC", display = display.none)   // keeps TradingView's "at least one output" rule satisfied
 
-// ---------------------------------------------------------------- levels and panel on the last bar
+// ---------------------------------------------------------------- display on the last bar: Mode B levels, the active wave-3 scenario, the panel
 var line lInv = na
 var line lTrig = na
 var line lT1 = na
 var line lT2 = na
 var line lStop = na
-tblPos = switch tblPosIn
-    "Bottom center" => position.bottom_center
-    "Bottom right" => position.bottom_right
-    "Top left" => position.top_left
-    "Top center" => position.top_center
-    "Top right" => position.top_right
-    => position.bottom_left
-tSize = switch tblSizeIn
-    "Tiny" => size.tiny
-    "Normal" => size.normal
-    => size.small
+var array<line> pjL = array.new<line>()
+var array<label> pjB = array.new<label>()
+f_pos(string z) =>
+    switch z
+        "Bottom center" => position.bottom_center
+        "Bottom right" => position.bottom_right
+        "Middle left" => position.middle_left
+        "Middle right" => position.middle_right
+        "Top left" => position.top_left
+        "Top center" => position.top_center
+        "Top right" => position.top_right
+        => position.bottom_left
+tSize = f_size(tblSizeIn)
 color fg = chart.fg_color
-var table tb = table.new(tblPos, compact ? 1 : 2, compact ? 1 : 8, bgcolor = color.new(chart.bg_color, 25), frame_color = color.new(chart.fg_color, 80), frame_width = 1, border_width = 0)
+var table tb = table.new(f_pos(tblPosIn), 2, 12, bgcolor = color.new(chart.bg_color, 30), frame_width = 0, border_width = 0)
 int cL = AR ? 1 : 0
 int cV = AR ? 0 : 1
 hAl = AR ? text.align_right : text.align_left
-f_cell(int row, string lab, string val) =>
-    table.cell(tb, cL, row, lab, text_color = fg, text_size = tSize, text_halign = hAl)
-    table.cell(tb, cV, row, val, text_color = fg, text_size = tSize, text_halign = hAl)
+f_cell(int row, string lab, string val, color vc) =>
+    table.cell(tb, cL, row, lab, text_color = color.new(fg, 30), text_size = tSize, text_halign = hAl)
+    table.cell(tb, cV, row, val, text_color = vc, text_size = tSize, text_halign = hAl)
+f_pl(int x1, float y1, int x2, float y2, color c, string st, int w) =>
+    pjL.push(line.new(x1, y1, x2, y2, color = c, style = st, width = w))
+f_pb(int x, float y, string tx, color c, string st, string tip) =>
+    pjB.push(label.new(x, y, tx, color = color.new(color.black, 100), textcolor = c, style = st, size = lblSize, tooltip = tip))
+f_lvl(int x1, int x2, float y, string tx, color c, string tip) =>
+    pjL.push(line.new(x1, y, x2, y, color = c, style = line.style_dotted, width = 1))
+    pjB.push(label.new(x2, y, tx + "  " + f_px(y), color = color.new(color.black, 100), textcolor = c, style = label.style_label_left, size = lblSize, tooltip = tip))
+
 if barstate.islast
     line.delete(lInv)
     line.delete(lTrig)
     line.delete(lT1)
     line.delete(lT2)
     line.delete(lStop)
-    int x0 = bar_index - 30
+    for l in pjL
+        line.delete(l)
+    pjL.clear()
+    for b in pjB
+        label.delete(b)
+    pjB.clear()
+    int xb0 = bar_index - 30
     if not na(bInval)
-        lInv := line.new(x0, bInval, bar_index, bInval, extend = extend.right, color = color.red, style = line.style_dashed, width = 2)
+        lInv := line.new(xb0, bInval, bar_index, bInval, extend = extend.right, color = colDn, style = line.style_dashed, width = 2)
     if not na(bTrig)
-        lTrig := line.new(x0, bTrig, bar_index, bTrig, extend = extend.right, color = color.blue, style = line.style_dotted)
+        lTrig := line.new(xb0, bTrig, bar_index, bTrig, extend = extend.right, color = color.blue, style = line.style_dotted)
     if not na(bStop)
-        lStop := line.new(x0, bStop, bar_index, bStop, extend = extend.right, color = color.orange, style = line.style_dotted)
+        lStop := line.new(xb0, bStop, bar_index, bStop, extend = extend.right, color = color.orange, style = line.style_dotted)
     if not na(bT1)
-        lT1 := line.new(x0, bT1, bar_index, bT1, extend = extend.right, color = color.teal, style = line.style_dotted)
+        lT1 := line.new(xb0, bT1, bar_index, bT1, extend = extend.right, color = colUp, style = line.style_dotted)
     if not na(bT2) and showT2
-        lT2 := line.new(x0, bT2, bar_index, bT2, extend = extend.right, color = color.green, style = line.style_dotted)
-    int closed = nWin + nLoss
-    string hitTxt = closed > 0 ? str.tostring(100.0 * nWin / closed, "#.#") + "%" : "—"
-    string rTxt = closed > 0 ? str.tostring(sumR / closed, "#.###") : "—"
-    string wlv = str.tostring(nWin) + "/" + str.tostring(nLoss) + "/" + str.tostring(nVoid)
-    if showTable and compact
-        string one = "EWC W3 · " + f_t("الإشارات ", "Signals ") + str.tostring(nSig) + " · " + f_t("هدف/وقف/ملغاة ", "T1/stop/void ") + wlv + " · " + f_t("الإصابة ", "Hit ") + hitTxt + " · " + f_t("متوسط R ", "mean R ") + rTxt
+        lT2 := line.new(xb0, bT2, bar_index, bT2, extend = extend.right, color = color.green, style = line.style_dotted)
+
+    // the newest mode-A wave-3 setup or trade still alive
+    Sig act = na
+    string st = ""
+    for s in trades
+        if not s.isB
+            bool newer = true
+            if not na(act)
+                newer := s.setupBar > act.setupBar
+            if newer
+                act := s
+                st := "trade"
+    for s in pend
+        if not s.isB
+            bool newer = true
+            if not na(act)
+                newer := s.setupBar > act.setupBar
+            if newer
+                act := s
+                st := "confirmed"
+    for s in setups
+        if not s.isB
+            bool newer = true
+            if not na(act)
+                newer := s.setupBar > act.setupBar
+            if newer
+                act := s
+                st := "setup"
+
+    if not na(act) and showScen
+        array<string> kp = str.split(act.key, "|")
+        int b0 = kp.size() > 1 ? int(str.tonumber(kp.get(1))) : -1
+        int ix = b0 >= 0 ? pvI.indexof(b0) : -1
+        if ix >= 0 and ix + 2 < pvI.size()
+            int dd = act.d
+            bool up = dd == 1
+            color cS = up ? colUp : colDn
+            int b1 = pvI.get(ix + 1)
+            int b2 = pvI.get(ix + 2)
+            float q0 = pvP.get(ix)
+            float q1 = pvP.get(ix + 1)
+            float q2 = pvP.get(ix + 2)
+            float L1 = math.abs(q1 - q0)
+            int w1 = math.max(b1 - b0, 1)
+            int w2 = math.max(b2 - b1, 1)
+            // the 0-1-2 that made the setup
+            f_pl(b0, q0, b1, q1, cS, line.style_solid, 2)
+            f_pl(b1, q1, b2, q2, cS, line.style_solid, 2)
+            f_pb(b0, q0, "0", cS, up ? label.style_label_up : label.style_label_down, f_t("بداية الموجة 1: ", "Wave-1 start: ") + f_px(q0))
+            f_pb(b1, q1, "1", cS, up ? label.style_label_down : label.style_label_up, f_t("نهاية الموجة 1: ", "Wave-1 end: ") + f_px(q1))
+            f_pb(b2, q2, "2", cS, up ? label.style_label_up : label.style_label_down, f_t("نهاية الموجة 2، تصحيح ", "Wave-2 end, retracement ") + str.tostring(100 * math.abs(q1 - q2) / L1, "#.#") + "%")
+            // primary scenario: wave 3 = 1.618 x wave 1, wave 4 = 38.2% of wave 3, wave 5 = wave 1 (a guide, not a signal)
+            float w3 = q2 + dd * 1.618 * L1
+            float w4 = w3 - dd * 0.382 * 1.618 * L1
+            float w5 = w4 + dd * L1
+            int x0 = bar_index
+            int x3 = x0 + math.min(math.max(int(math.round(1.618 * w1)) - (x0 - b2), 15), 80)   // time is a rough guide
+            int x4 = x3 + math.min(math.max(w2, 4), 40)
+            int x5 = x4 + math.min(math.max(w1, 4), 60)
+            f_pl(x0, close, x3, w3, cS, line.style_dashed, 2)
+            f_pl(x3, w3, x4, w4, cS, line.style_dashed, 2)
+            f_pl(x4, w4, x5, w5, cS, line.style_dashed, 2)
+            f_pb(x3, w3, "(3)\n" + f_px(w3), cS, up ? label.style_label_down : label.style_label_up, f_t("سيناريو: نهاية الموجة 3 عند 1.618 × الموجة 1 = ", "Scenario: wave-3 end at 1.618 × wave 1 = ") + f_px(w3) + f_t("\nالزمن تقريبي فقط", "\nTiming is only a rough guide"))
+            f_pb(x4, w4, "(4)\n" + f_px(w4), cS, up ? label.style_label_up : label.style_label_down, f_t("سيناريو: الموجة 4 تصحح 38.2% من الموجة 3 = ", "Scenario: wave 4 retraces 38.2% of wave 3 = ") + f_px(w4))
+            f_pb(x5, w5, "(5)\n" + f_px(w5), cS, up ? label.style_label_down : label.style_label_up, f_t("سيناريو: الموجة 5 بطول الموجة 1 = ", "Scenario: wave 5 equals wave 1 = ") + f_px(w5))
+            // level tags in the empty space on the right, staggered so close levels do not cover each other
+            int xE = x0 + 2
+            int xF = x0 + 9
+            f_lvl(x0, xE, act.stop, f_t("الوقف", "Stop"), colDn, f_t("نهاية الموجة 2: إغلاق بعدها يُلغي الإعداد", "Wave-2 end: a close beyond it voids the setup"))
+            if st == "setup"
+                f_lvl(x0, xF, act.trig, f_t("التأكيد", "Confirm"), fg, f_t("إغلاق بعد نهاية الموجة 1 يؤكد الموجة 3", "A close beyond the wave-1 end confirms wave 3"))
+            f_lvl(x0, st == "setup" ? xE : xF, act.t1, f_t("الهدف 1", "T1"), colUp, f_t("1.0 × الموجة 1: هدف المحرك", "1.0 × wave 1: the engine's target"))
+            f_lvl(x0, st == "setup" ? xF : xE, act.t2, f_t("الهدف 2", "T2"), colUp, f_t("1.618 × الموجة 1: النهاية المرجّحة للموجة 3", "1.618 × wave 1: the likely wave-3 end"))
+            // alternative: a close beyond the wave-2 end voids the count; next level is the wave-1 start
+            if showAlt
+                int xa = x0 + math.min(math.max(w2, 6), 40)
+                int xb = xa + math.min(math.max(int(math.round(w1 * 0.5)), 4), 40)
+                f_pl(x0, close, xa, q2, color.new(colDn, 25), line.style_dashed, 1)
+                f_pl(xa, q2, xb, q0, color.new(colDn, 25), line.style_dashed, 1)
+                f_pb(xb, q0, f_t("بديل", "Alt"), colDn, up ? label.style_label_up : label.style_label_down, f_t("السيناريو البديل: إغلاق بعد ", "Alternative: a close beyond ") + f_px(q2) + f_t(" يُلغي العدّ، والمستوى التالي بداية الموجة 1 عند ", " voids the count; the next level is the wave-1 start at ") + f_px(q0))
+
+    if showTable
+        int closed = nWin + nLoss
+        f_cell(0, "EWC W3", "k " + str.tostring(k), fg)
+        f_cell(1, f_t("الإشارات (هدف / وقف / ملغاة)", "Signals (T1 / stop / void)"), str.tostring(nSig) + "  (" + str.tostring(nWin) + " / " + str.tostring(nLoss) + " / " + str.tostring(nVoid) + ")", fg)
+        f_cell(2, f_t("نسبة الإصابة", "Hit rate"), closed > 0 ? str.tostring(100.0 * nWin / closed, "#.#") + "%" : "—", fg)
+        f_cell(3, f_t("متوسط R", "Mean R"), closed > 0 ? str.tostring(sumR / closed, "#.###") : "—", fg)
+        string stTxt = st == "trade" ? f_t("في صفقة موجة 3", "In a wave-3 trade") : st == "confirmed" ? f_t("تأكدت، الدخول عند الافتتاح", "Confirmed, entry at the open") : st == "setup" ? f_t("إعداد ينتظر التأكيد", "Setup waiting for confirmation") : f_t("لا يوجد إعداد نشط", "No active setup")
+        color stC = fg
+        if not na(act)
+            stC := act.d == 1 ? colUp : colDn
+        f_cell(4, f_t("الحالة الآن", "Now"), stTxt, stC)
+        if not na(act)
+            f_cell(5, f_t("التأكيد (نهاية 1)", "Confirm (wave-1 end)"), f_px(act.trig), fg)
+            f_cell(6, f_t("الوقف (نهاية 2)", "Stop (wave-2 end)"), f_px(act.stop), colDn)
+            f_cell(7, f_t("الهدف 1 · الهدف 2", "T1 · T2"), f_px(act.t1) + " · " + f_px(act.t2), colUp)
         if str.length(engText) > 0
-            one += " · " + f_t("عدّ المحرك: ", "Mode B: ") + (bStatus == "" ? "—" : bStatus)
-        table.cell(tb, 0, 0, one, text_color = fg, text_size = tSize, text_halign = hAl)
-    else if showTable
-        f_cell(0, "EWC W3", "k " + str.tostring(k) + f_t(" · من ", " · from ") + str.format_time(countFrom, "yyyy-MM-dd", "America/New_York"))
-        f_cell(1, f_t("الإشارات", "Signals"), str.tostring(nSig))
-        f_cell(2, f_t("هدف / وقف / ملغاة", "T1 / stop / void"), str.tostring(nWin) + " / " + str.tostring(nLoss) + " / " + str.tostring(nVoid))
-        f_cell(3, f_t("الإصابة · متوسط R", "Hit · mean R"), closed > 0 ? hitTxt + " · " + rTxt : "—")
-        f_cell(4, f_t("المحاور", "Pivots"), str.tostring(pvP.size()))
-        if str.length(engText) > 0
-            f_cell(5, f_t("عدّ المحرك", "Mode B"), bHead == "" ? "—" : bHead)
-            f_cell(6, f_t("الحالة", "Status"), bStatus == "" ? "—" : bStatus)
-            f_cell(7, f_t("الإبطال", "Invalidation"), na(bInval) ? "—" : str.tostring(bInval, format.mintick))
+            f_cell(8, f_t("عدّ المحرك", "Mode B"), bHead == "" ? "—" : bHead, fg)
+            f_cell(9, f_t("حالة عدّ المحرك", "Mode B status"), bStatus == "" ? "—" : bStatus, fg)
+            f_cell(10, f_t("الإبطال", "Invalidation"), f_px(bInval), colDn)

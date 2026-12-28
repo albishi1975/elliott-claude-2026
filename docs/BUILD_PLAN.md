@@ -167,3 +167,25 @@ He told me to go ahead without going back to the judge (2026-12-28, live-window 
 3. Re-frozen: fingerprint `897417adacff7fc89decaa68ad17a9b7ea79902382ff4a47da35f53cdcef38b0`. The earlier Pine and FREEZE.json
    are kept outside the repo (…_BACKUP/freeze_4561775b_before_addendumI).
 4. **Not checked by me:** TradingView compiling and the Arabic rendering. TradingView is blocked in my browser, so the owner checks it.
+
+## Addendum J — 2026-12-28: Pine drawing redesign and future scenario (owner's instruction, display only)
+**Why:** the owner found the Addendum-I drawing too small, short on information and without targets. He asked for the information of a rich
+drawing without overlapping boxes, and for future scenarios (where wave 3 may end, and the alternative), attacked before delivery.
+1. Signal labels: a triangle under or over the bar with «موجة 3 / W3», outcome added beneath it, the full details (confirmation, entry, stop,
+   T1, T2, wave-1 start, wave-2 retracement) in the hover tooltip. Size input: Small / Normal / Large (default Normal).
+2. The newest live mode-A setup or trade (if any) is drawn: its 0-1-2 in bold with labels; a dashed scenario (3) = 1.618 × wave 1 (= T2),
+   (4) = 38.2% retracement of wave 3, (5) = wave-1 length, prices shown; a red dashed alternative (a close beyond the wave-2 end voids the
+   count; the next level is the wave-1 start). Level tags (stop, confirmation when pending, T1, T2) right of the last bar, staggered.
+   Timing is capped (wave 3 within 15-80 bars) and marked as a rough guide. These are Fibonacci guides, not signals or probabilities.
+3. Panel: two columns, one language per cell (fixes the mixed-text order of Addendum I's one-line panel); summary plus the live levels;
+   bottom left by default, 8 positions, 3 text sizes, light backdrop, no frame.
+4. **Trade logic untouched.** Proof: with the English text restored and the drawing helpers (f_px, f_tip, f_open, f_close) set aside,
+   the 258 trade-state lines equal the 4561775b edition byte for byte; no new line changes a counter, an array of setups/trades or an entry.
+   Engine, sealed log (31,849 rows, head a8fb1b22) and all numbers unchanged.
+5. Self-attack found and fixed before delivery: field access on a possibly-empty object (explicit checks instead of relying on lazy
+   evaluation); a scenario running hundreds of bars off screen (time capped, tags moved next to the last bar); projected prices hidden in
+   tooltips (now shown). Left as known limits: no scenario when no setup is live; only the newest of two opposite live setups is drawn;
+   no pattern names in mode A (that would be a second count; the engine's count comes through Mode B); not compiled by me (TradingView is
+   blocked in my browser).
+6. Re-frozen: fingerprint `1f12bf90c61ff9790bac322f5f985ab0dfc6292d2a3a88b8ee67886cec9e006e`; the previous edition and FREEZE.json are
+   kept in …_BACKUP/freeze_897417ad_before_addendumJ.
