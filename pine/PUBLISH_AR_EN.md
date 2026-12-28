@@ -1,5 +1,15 @@
 # نشر المؤشر على TradingView — Publishing the indicator
 
+> **الملحق K (2026-12-28) — الشكل الحالي (يحل محل وصف الملحق J أدناه):** المؤشر في جزء مستقل أسفل الشارت وفيه اللوحة؛ الرسومات السعرية
+> على الشارت نفسه. علامة صغيرة «موجة 3» على شمعة التأكيد لا تتغير بعدها، والنتيجة ✓ / ✗ / ملغاة علامة على شمعة الخروج. للإعداد الحي:
+> 0-1-2، وسهم متقطع واحد إلى (3) = الهدف 2 (مكتوب «إذا تأكد» قبل التأكيد)، ووسوم الإلغاء/الوقف والتأكيد والهدفين. صفقة مفتوحة تُعرض قبل
+> أي إعداد أحدث، والإعداد المعاكس الحي يظهر بمستوياته وفي الصف الثاني من اللوحة. أُزيل مسار (4)(5) والمسار «البديل».
+> **Addendum K — current look (supersedes the Addendum J description below):** the indicator sits in its own pane holding the panel;
+> price drawings stay on the chart. A small «W3» mark on the confirmation bar is never edited; the outcome ✓ / ✗ / void is a mark on the
+> exit bar. For the live setup: 0-1-2, one dashed arrow to (3) = T2 («if confirmed» while waiting), tags for cancel/stop, confirm, T1, T2.
+> An open trade is shown before any newer setup; an opposite live setup shows its levels and the panel's second row. The (4)(5) path and
+> the «Alt» path are removed.
+
 > **الملحق J (2026-12-28) — ما يظهر الآن على الشارت (يحل محل وصف اللوحة والملصقات أدناه):**
 > - ملصق «موجة 3» بمثلث تحت الشمعة أو فوقها، وتُضاف تحته النتيجة (✓ الهدف / ✗ الوقف / ملغاة). التفاصيل كاملة عند تمرير الفأرة.
 > - للإعداد أو الصفقة الحيّة فقط: الموجات 0-1-2 بخط عريض، ثم سيناريو متقطع (3) عند 1.618 × الموجة 1، و(4) تصحيح 38.2%، و(5) بطول الموجة 1،

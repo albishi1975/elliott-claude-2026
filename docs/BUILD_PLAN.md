@@ -189,3 +189,17 @@ drawing without overlapping boxes, and for future scenarios (where wave 3 may en
    blocked in my browser).
 6. Re-frozen: fingerprint `1f12bf90c61ff9790bac322f5f985ab0dfc6292d2a3a88b8ee67886cec9e006e`; the previous edition and FREEZE.json are
    kept in …_BACKUP/freeze_897417ad_before_addendumJ.
+
+## Addendum K — 2026-12-28: Pine display, ideas taken from a GPT consultation (owner's instruction, display only)
+**Source, stated openly:** the owner asked GPT (the opponent) to advise on the Pine display and told me to build its sound ideas into my
+script rather than take its file. Taken from GPT's advice: (1) a past label is not edited after its result: the outcome is a new mark on
+the exit bar; (2) no duplicated levels: (3) = T2 drawn once, the (4)(5) path removed; (3) an open trade is shown before a newer setup;
+(4) the opposite live setup is shown with its own confirm/cancel levels, replacing my «Alt» path, which was not an engine setup;
+(5) the panel moves to the indicator's own pane (`overlay = false`, price drawings with `force_overlay = true`), so it covers no candles;
+(6) smaller signal markers. **Kept from my side, against GPT's version:** the zigzag, the 0-1-2 labels and the wave-3 end on the chart
+(GPT's file drew no waves and no targets). The panel's reading sentence holds no numbers, so Arabic text keeps its order.
+**Trade logic untouched.** Proof: with the English text restored, drawing helpers set aside and drawing calls/handles removed, the 252
+trade-state lines equal the 4561775b edition; no drawing line changes a counter, a setup/trade array or an entry. Engine, sealed log
+(31,849 rows, head a8fb1b22) and all numbers unchanged. GPT's own report showed the Addendum J script running on TradingView (MRNA 1D:
+13 signals, 7 / 3 / 3); this edition is not compiled by me (TradingView is blocked in my browser).
+Re-frozen: fingerprint `52a7d795466d9b395e1f4904a58bed7c0c87d600e0730947fa21a9b6e2576646`; the previous edition and FREEZE.json are kept in …_BACKUP/freeze_1f12bf90_before_addendumK.

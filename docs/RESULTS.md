@@ -6,6 +6,8 @@
 > **Addendum I (2026-12-28):** Arabic in Pine and a one-line panel, display only; fingerprint now `897417ad…`; engine, log and every number here unchanged.
 > **الملحق J (2026-12-28):** رسم Pine الجديد (سيناريو مستقبلي للموجات 3-4-5 وبديل) للعرض فقط؛ البصمة الآن `1f12bf90…`، ولا رقم هنا تغيّر.
 > **Addendum J (2026-12-28):** new Pine drawing (future wave 3-4-5 scenario and an alternative), display only; fingerprint now `1f12bf90…`; no number here changed.
+> **الملحق K (2026-12-28):** عرض Pine بأفكار من استشارة GPT (لوحة في جزء مستقل، النتيجة على شمعة الخروج، الإعداد المعاكس)، للعرض فقط؛ البصمة الآن `52a7d795…`، ولا رقم هنا تغيّر.
+> **Addendum K (2026-12-28):** Pine display with ideas from a GPT consultation (panel in its own pane, result on the exit bar, the opposite setup), display only; fingerprint now `52a7d795…`; no number here changed.
 
 ### ما الذي أُصلح — What was fixed (details: BUILD_PLAN.md, Addendum H)
 | # | العيب الذي أثبته الحكم / Judge's finding | الإصلاح / Fix | الدليل بعد الإصلاح / Evidence after |
