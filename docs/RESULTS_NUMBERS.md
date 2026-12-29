@@ -1,16 +1,16 @@
 # الأرقام — Results numbers
 
-السجل المختوم / sealed log: 31,849 صف/rows — سلسلة التجزئة سليمة / chain OK: True
-آخر بصمة / head hash: `a8fb1b2235b8a77026d9d815ae475843ea13c0fcd163873375e791464db017f9`
+السجل المختوم / sealed log: 31,972 صف/rows — سلسلة التجزئة سليمة / chain OK: True
+آخر بصمة / head hash: `bc1b6ebb16ef7caa9d6c38b571c7509c16ad88ff69b6de46e828dbd944fdc497`
 
 ## التغطية (عدّ أولي صالح) — Coverage (valid primary count)
 
 | الفريم Frame | نقاط القياس Bars×symbols | تغطية عبر الزمن Over time % | في آخر شمعة At last bar % | الحد Minimum |
 |---|---|---|---|---|
 | weekly | 11,232 | 100.0 | 100.0 | — |
-| daily | 53,946 | 100.0 | 100.0 | 60 |
-| hourly | 186,264 | 100.0 | 100.0 | 50 |
-| m15 | 82,918 | 96.5 | 100.0 | — |
+| daily | 54,000 | 100.0 | 100.0 | 60 |
+| hourly | 186,641 | 100.0 | 100.0 | 50 |
+| m15 | 84,322 | 96.6 | 100.0 | — |
 
 ## إشارات الموجة 3 — Wave-3 signals (in window / داخل النافذة)
 
@@ -19,15 +19,15 @@
 | daily | up | 35 | 30 | 22 | 8 | 4 | 1 | 73.3 | 0.305 | 9.15 | 5.0 |
 | daily | down | 40 | 29 | 20 | 9 | 11 | 0 | 69.0 | -0.147 | -4.26 | 6.04 |
 | daily | all | 75 | 59 | 42 | 17 | 15 | 1 | 71.2 | 0.083 | 4.89 | 7.79 |
-| hourly | up | 143 | 124 | 86 | 38 | 17 | 2 | 69.4 | 0.115 | 14.22 | 6.2 |
-| hourly | down | 109 | 95 | 54 | 41 | 12 | 2 | 56.8 | -0.07 | -6.69 | 13.32 |
-| hourly | all | 252 | 219 | 140 | 79 | 29 | 4 | 63.9 | 0.034 | 7.53 | 9.19 |
+| hourly | up | 144 | 124 | 86 | 38 | 17 | 3 | 69.4 | 0.115 | 14.22 | 6.2 |
+| hourly | down | 110 | 95 | 54 | 41 | 12 | 3 | 56.8 | -0.07 | -6.69 | 13.32 |
+| hourly | all | 254 | 219 | 140 | 79 | 29 | 6 | 63.9 | 0.034 | 7.53 | 9.19 |
 | weekly | up | 13 | 8 | 5 | 3 | 3 | 2 | 62.5 | -0.245 | -1.96 | 2.9 |
 | weekly | down | 6 | 2 | 1 | 1 | 2 | 2 | 50.0 | -0.37 | -0.74 | 1.0 |
 | weekly | all | 19 | 10 | 6 | 4 | 5 | 4 | 60.0 | -0.27 | -2.7 | 3.9 |
-| m15 | up | 79 | 66 | 41 | 25 | 11 | 2 | 62.1 | -0.024 | -1.56 | 11.1 |
+| m15 | up | 79 | 68 | 42 | 26 | 11 | 0 | 61.8 | -0.033 | -2.23 | 11.1 |
 | m15 | down | 53 | 45 | 32 | 13 | 8 | 0 | 71.1 | 0.189 | 8.51 | 4.2 |
-| m15 | all | 132 | 111 | 73 | 38 | 19 | 2 | 65.8 | 0.063 | 6.95 | 6.23 |
+| m15 | all | 132 | 113 | 74 | 39 | 19 | 0 | 65.5 | 0.056 | 6.27 | 6.23 |
 
 weekly: للعرض فقط، لا يُقاس / display only, not scored. m15: يُقاس على النافذة الحية فقط / scored on the live window only.
 
@@ -40,7 +40,7 @@ weekly: للعرض فقط، لا يُقاس / display only, not scored. m15: ي�
 | daily | 2025 | 19 | 15 | 40.0 | -0.498 | 7.79 |
 | daily | 2026 | 18 | 15 | 86.7 | 0.153 | 1.69 |
 | hourly | 2025 | 131 | 113 | 67.3 | 0.047 | 6.13 |
-| hourly | 2026 | 121 | 106 | 60.4 | 0.021 | 9.19 |
+| hourly | 2026 | 123 | 106 | 60.4 | 0.021 | 9.19 |
 
 ## اعتماد الصافي على الفجوات — Gap dependence (judge's +1R ruling)
 
@@ -54,11 +54,11 @@ Judge's ruling: an entry open already beyond T1 = T1 hit, +1R. Net with the ruli
 
 ## الاختبارات — Tests
 
-- عدّات مُراجعة بشكل مستقل / counts audited independently: 10997 — مخالفات القواعد الصارمة / strict-rule violations: 0
-- نقاط مؤكدة غيّرت تسميتها دون حدث صريح / confirmed points relabelled without an explicit event: 0 (نقاط بتسميتين بعد حدث صريح / points with two labels after an explicit event: 2721)
+- عدّات مُراجعة بشكل مستقل / counts audited independently: 11042 — مخالفات القواعد الصارمة / strict-rule violations: 0
+- نقاط مؤكدة غيّرت تسميتها دون حدث صريح / confirmed points relabelled without an explicit event: 0 (نقاط بتسميتين بعد حدث صريح / points with two labels after an explicit event: 2733)
 - اختبار القطع / cut test: 162 سلسلة/series × إعادة تشغيل/reruns at +[0, 100] — اختلافات / differences: 0
-- تعارضات بين الفريمات في آخر شمعة / top-down conflicts at the last bar: {'weekly': 0, 'daily': 13, 'hourly': 18, 'm15': 7} (من / of 54)
-- مراجعة متقاطعة / cross-check: إشارات من السجل 478 مقابل إشارات المحرك داخل النافذة 478
+- تعارضات بين الفريمات في آخر شمعة / top-down conflicts at the last bar: {'weekly': 0, 'daily': 13, 'hourly': 16, 'm15': 10} (من / of 54)
+- مراجعة متقاطعة / cross-check: إشارات من السجل 480 مقابل إشارات المحرك داخل النافذة 480
 
 ## بوابات الحد الأدنى — Minimum gates
 
