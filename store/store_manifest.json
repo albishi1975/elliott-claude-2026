@@ -1,9 +1,9 @@
 {
- "updated_utc": "2026-12-30 03:42",
+ "updated_utc": "2026-12-30 18:20",
  "appended": {
-  "daily": 54,
-  "hourly": 377,
-  "m15": 1404,
+  "daily": 0,
+  "hourly": 162,
+  "m15": 810,
   "weekly": 0
  },
  "files": {
@@ -12,12 +12,12 @@
    "rows": 108
   },
   "hourly": {
-   "sha256": "5ab3744ff9b0c1d2420b46840cd0851630830c21231975b3b17dacee4cf5a1e0",
-   "rows": 754
+   "sha256": "a453b213a5e8ca3e7bcf9062a15aaeeb8529cc932ef172b9f016da505a6f9360",
+   "rows": 916
   },
   "m15": {
-   "sha256": "0db1bec4e4de004e9a41918bf6e667a40f79e5df3fa580ad36f3f95d61716316",
-   "rows": 2808
+   "sha256": "c0c5e34322b43b375dde75cb09d7aeef3c8261ca8a0b5017e485c584e113d09b",
+   "rows": 3618
   }
  }
 }
