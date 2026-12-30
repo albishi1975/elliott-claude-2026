@@ -9,7 +9,7 @@
 | 5 | تقرير النتائج / results report | [RESULTS.md](RESULTS.md) · [RESULTS_NUMBERS.md](RESULTS_NUMBERS.md) |
 | 6 | سجل النماذج والتكلفة / model and cost log | [COST_REPORT.md](cost/COST_REPORT.md) · [usage_log.csv](cost/usage_log.csv) |
 | — | الخطة والملاحق / plan and addenda A–G | [BUILD_PLAN.md](BUILD_PLAN.md) |
-| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `48d2b554f5fc0a5989d2fd84e6433a336ee27132ed31384c1eea420a34eef61e (Addendum M, 2026-12-28: Pine colour by degree + higher degree + frame-alignment panel, display only; before it 4702fba5… Addendum L; before it 52a7d795… Addendum K; before it 1f12bf90… Addendum J; before it 897417ad… Addendum I; before it 4561775b… run 6, and 075dcbfb… at delivery)` |
+| — | التجميد / freeze | [FREEZE.json](FREEZE.json) — fingerprint `a14675f5a27fc48afc61daaff1c2674fe5980487154e3e6b7f7fa16183f3ea47 (Addendum N, 2026-12-30: neutral frame wording + record split by the higher frame, display only; before it 48d2b554… Addendum M; before it 4702fba5… Addendum L; before it 52a7d795… Addendum K; before it 1f12bf90… Addendum J; before it 897417ad… Addendum I; before it 4561775b… run 6, and 075dcbfb… at delivery)` |
 | — | المستودع / repository | https://github.com/albishi1975/elliott-claude-2026 |
 | — | التحديث اليومي / daily update | [.github/workflows/daily.yml](../.github/workflows/daily.yml) — weekdays 23:30 UTC |
 

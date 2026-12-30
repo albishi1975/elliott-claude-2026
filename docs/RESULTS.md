@@ -11,6 +11,8 @@
 > **الملحق L (2026-12-28):** الموجات 0-1-2 قبل كل إشارة بترقيم درجة المحرك، ولوحة بتسعة مواضع وقائمة آخر الإشارات، للعرض فقط؛ البصمة الآن `4702fba5…`.
 > **Addendum L (2026-12-28):** the 0-1-2 before every signal in the engine's degree notation, a panel with nine positions and recent signals, display only; fingerprint now `4702fba5…`.
 > **الملحق M (2026-12-28):** ألوان حسب درجة الموجة، والدرجة الأعلى على الشارت، ولوحة توافق الفريمات (أعلى / الحالي / أدنى)، للعرض فقط؛ البصمة الآن `48d2b554…`، ولا رقم هنا تغيّر.
+> **الملحق N (2026-12-30):** مقارنة الفريمات بصياغة محايدة («نفس الاتجاه / عكس الاتجاه») وسجل الرمز مقسوم حسب الفريم الأعلى، لأن التوافق على الساعة لم يحسّن النتائج؛ للعرض فقط؛ البصمة الآن `a14675f5…`.
+> **Addendum N (2026-12-30):** neutral frame wording («same / opposite direction») and the symbol's record split by the higher frame, because agreement did not improve 1H results; display only; fingerprint now `a14675f5…`.
 > **Addendum M (2026-12-28):** colours by wave degree, the higher degree on the chart, a frame-alignment panel (higher / this / lower), display only; fingerprint now `48d2b554…`; no number here changed.
 
 ### ما الذي أُصلح — What was fixed (details: BUILD_PLAN.md, Addendum H)

@@ -1,6 +1,6 @@
 {
- "frozen_at_utc": "2026-12-28 11:13",
- "fingerprint": "48d2b554f5fc0a5989d2fd84e6433a336ee27132ed31384c1eea420a34eef61e",
+ "frozen_at_utc": "2026-12-30 16:27",
+ "fingerprint": "a14675f5a27fc48afc61daaff1c2674fe5980487154e3e6b7f7fa16183f3ea47",
  "files": {
   "config.yaml": "3ade1fe2e06fccce5dab5f8f96199df50b49babdd2b562745078404dc839ab57",
   "run.py": "52fe1f704244beac62ba7d27df0f9a6fbd4d211d254759edd15abcd2b9648401",
@@ -18,7 +18,7 @@
   "tests/test_repaint.py": "6b3ac672da081ec4ae6938401d0c40ff3bb058830782d2284f5f4e72454be2c6",
   "site_build/build.py": "e7e8205ce5f22bba5a79c1a5e69e9ca1367c34510e64cefd8d17671efbcdf798",
   "pine/pine_mirror.py": "89ff55d441e6531fd740609ea9cf8874a4005e083cc034c80e19b60eb3b6eb7e",
-  "pine/ewc_wave3.pine": "a197ad6a36047ede64de6ea1a2969167b37abc169ed13972f8e0e53770dd6152"
+  "pine/ewc_wave3.pine": "5b1d723168da457ca4e640c2ad1fb1da52238aec2a6cf9e9d3f1adff3969a03d"
  },
  "snapshot_zip_sha256": "9043f4ce994e818ffbbf9b9d71babb983e20ec2e2552a39eef52be9c386270a0",
  "snapshot_files": {
@@ -29,8 +29,8 @@
   "universe.csv": "2e44f72a2d59b46cb875dfc61fd4efc6f64c6415756230393a8e77d4464ffb5e"
  },
  "log_at_freeze": {
-  "rows": 31849,
-  "head_hash": "a8fb1b2235b8a77026d9d815ae475843ea13c0fcd163873375e791464db017f9"
+  "rows": 32084,
+  "head_hash": "d8ddfbe1da644e464df7d9a230570a21521a37451c5a38483b777d53f4caeb3e"
  },
- "pine_sha256": "a197ad6a36047ede64de6ea1a2969167b37abc169ed13972f8e0e53770dd6152"
+ "pine_sha256": "5b1d723168da457ca4e640c2ad1fb1da52238aec2a6cf9e9d3f1adff3969a03d"
 }

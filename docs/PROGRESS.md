@@ -48,3 +48,4 @@
 - 2026-12-28 Addendum K (owner; ideas from a GPT consultation, credited): Pine panel in its own pane, results on the exit bar, open trade first, opposite setup; trade-state code identical (252 lines); log unchanged.
 - 2026-12-28 Addendum L (owner): Pine earlier 0-1-2 for each shown signal, engine degree notation, 9 panel positions, recent-signals list; trade-state identical; log unchanged.
 - 2026-12-28 Addendum M (owner): colour by degree, higher degree on the chart (closed higher bars only), frame-alignment panel, wave-3 end box; trade-state identical; log unchanged.
+- 2026-12-30 Addendum N (owner): neutral frame wording; record split by the higher frame's direction (1H data: agreement 60.6% / -0.066R vs 71.4% / -0.011R); trade-state identical; log unchanged.

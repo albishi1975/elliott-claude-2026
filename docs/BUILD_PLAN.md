@@ -236,3 +236,18 @@ its bar has closed (zSph «Wave Degree Timing», «EW Convergence HUD»); Elliot
 6. Trade logic untouched: the 252 trade-state lines equal the 4561775b edition; no new line changes state. Engine, sealed log
    (31,849 rows, head a8fb1b22) and numbers unchanged. Not compiled by me (TradingView blocked in my browser).
 Re-frozen: fingerprint `48d2b554f5fc0a5989d2fd84e6433a336ee27132ed31384c1eea420a34eef61e`; the L edition and FREEZE.json are kept in …_BACKUP/freeze_4702fba5_before_addendumM.
+
+## Addendum N — 2026-12-30: neutral frame wording + record split by the higher frame (owner's yes, display only)
+**Why:** a 1H scan for the owner measured the Pine twin's 1,883 closed 1H signals (54 symbols, 2025-01-01 to 2026-12-29): T1 hit 64.8%,
+mean R -0.045. Split by the daily frame's direction at confirmation (the Addendum M panel logic, last closed daily bar): same direction
+1,148 signals, 60.6%, -0.066R; opposite 735, 71.4%, -0.011R; the same order in 2025 and 2026 and in both directions. So «يعزز ✓ /
+يعاكس ✗» implied an advantage that the data does not show.
+1. The frame column now reads «مقارنة بالحالي»: «نفس الاتجاه» / «عكس الاتجاه», in the neutral text colour.
+2. A two-row record under the frame rows: this symbol's closed, counted signals on this timeframe, split by the higher frame's
+   direction at confirmation: hit rate, mean R and count for each side; the 54-symbol 1H figures are in the tooltip. The exit price
+   is rebuilt in f_close exactly as in step (2). Expected on 1H with the same history (Python twin): AAPL same 23 / 56.5% / -0.06R,
+   opposite 20 / 75.0% / -0.18R; NVDA same 31 / 77.4% / +0.44R, opposite 20 / 80.0% / +0.02R. Small samples per symbol.
+3. The frame-context block moved above f_open (inside the drawing helpers) so f_open can read the higher frame; nothing else moved.
+4. Trade logic untouched: the 252 trade-state lines equal the 4561775b edition; the new code only writes its own map and array.
+   Engine, sealed log and numbers unchanged. Not compiled by me (TradingView blocked in my browser).
+Re-frozen: fingerprint `a14675f5a27fc48afc61daaff1c2674fe5980487154e3e6b7f7fa16183f3ea47`; the M edition and FREEZE.json are kept in …_BACKUP/freeze_48d2b554_before_addendumN.
