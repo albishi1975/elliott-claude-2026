@@ -1,16 +1,16 @@
 # الأرقام — Results numbers
 
-السجل المختوم / sealed log: 32,189 صف/rows — سلسلة التجزئة سليمة / chain OK: True
-آخر بصمة / head hash: `0758ef0648693d32cde55b57953749804b6f34f860a159bdfca9c9b835595778`
+السجل المختوم / sealed log: 32,240 صف/rows — سلسلة التجزئة سليمة / chain OK: True
+آخر بصمة / head hash: `058ca30e81d48c0c07120b616efdba0ffbc7a4e54eff6ef1b3f4da748d36ec6b`
 
 ## التغطية (عدّ أولي صالح) — Coverage (valid primary count)
 
 | الفريم Frame | نقاط القياس Bars×symbols | تغطية عبر الزمن Over time % | في آخر شمعة At last bar % | الحد Minimum |
 |---|---|---|---|---|
 | weekly | 11,232 | 100.0 | 100.0 | — |
-| daily | 54,054 | 100.0 | 100.0 | 60 |
-| hourly | 187,180 | 100.0 | 100.0 | 50 |
-| m15 | 86,536 | 96.7 | 100.0 | — |
+| daily | 54,108 | 100.0 | 100.0 | 60 |
+| hourly | 187,395 | 100.0 | 100.0 | 50 |
+| m15 | 87,130 | 96.7 | 100.0 | — |
 
 ## إشارات الموجة 3 — Wave-3 signals (in window / داخل النافذة)
 
@@ -26,8 +26,8 @@
 | weekly | down | 6 | 2 | 1 | 1 | 2 | 2 | 50.0 | -0.37 | -0.74 | 1.0 |
 | weekly | all | 19 | 10 | 6 | 4 | 5 | 4 | 60.0 | -0.27 | -2.7 | 3.9 |
 | m15 | up | 79 | 68 | 42 | 26 | 11 | 0 | 61.8 | -0.033 | -2.23 | 11.1 |
-| m15 | down | 58 | 48 | 35 | 13 | 8 | 2 | 72.9 | 0.203 | 9.73 | 4.2 |
-| m15 | all | 137 | 116 | 77 | 39 | 19 | 2 | 66.4 | 0.065 | 7.5 | 6.23 |
+| m15 | down | 59 | 48 | 35 | 13 | 8 | 3 | 72.9 | 0.203 | 9.73 | 4.2 |
+| m15 | all | 138 | 116 | 77 | 39 | 19 | 3 | 66.4 | 0.065 | 7.5 | 6.23 |
 
 weekly: للعرض فقط، لا يُقاس / display only, not scored. m15: يُقاس على النافذة الحية فقط / scored on the live window only.
 
@@ -54,11 +54,11 @@ Judge's ruling: an entry open already beyond T1 = T1 hit, +1R. Net with the ruli
 
 ## الاختبارات — Tests
 
-- عدّات مُراجعة بشكل مستقل / counts audited independently: 11119 — مخالفات القواعد الصارمة / strict-rule violations: 0
-- نقاط مؤكدة غيّرت تسميتها دون حدث صريح / confirmed points relabelled without an explicit event: 0 (نقاط بتسميتين بعد حدث صريح / points with two labels after an explicit event: 2749)
+- عدّات مُراجعة بشكل مستقل / counts audited independently: 11139 — مخالفات القواعد الصارمة / strict-rule violations: 0
+- نقاط مؤكدة غيّرت تسميتها دون حدث صريح / confirmed points relabelled without an explicit event: 0 (نقاط بتسميتين بعد حدث صريح / points with two labels after an explicit event: 2751)
 - اختبار القطع / cut test: 162 سلسلة/series × إعادة تشغيل/reruns at +[0, 100] — اختلافات / differences: 0
-- تعارضات بين الفريمات في آخر شمعة / top-down conflicts at the last bar: {'weekly': 0, 'daily': 13, 'hourly': 15, 'm15': 12} (من / of 54)
-- مراجعة متقاطعة / cross-check: إشارات من السجل 486 مقابل إشارات المحرك داخل النافذة 486
+- تعارضات بين الفريمات في آخر شمعة / top-down conflicts at the last bar: {'weekly': 0, 'daily': 13, 'hourly': 14, 'm15': 11} (من / of 54)
+- مراجعة متقاطعة / cross-check: إشارات من السجل 487 مقابل إشارات المحرك داخل النافذة 487
 
 ## بوابات الحد الأدنى — Minimum gates
 
